@@ -1,0 +1,128 @@
+//! The tools of the atelier for the browser.
+
+use silhouette_tiles::pair::{PAIR, pair};
+use silhouette_tiles::plane::{Move, neighbours, spread};
+use silhouette_tiles::{Goal, KINDS, NORMAL, Point, paint, point, smooth, tiles, trace};
+use wasm_bindgen::prelude::*;
+
+/// Points added between two points of an outline.
+const FINE: usize = 3;
+
+fn read(numbers: &[f32]) -> Vec<Point> {
+    numbers.chunks_exact(2).map(|p| point(p[0].into(), p[1].into())).collect()
+}
+
+fn write(points: &[Point]) -> Vec<f32> {
+    points.iter().flat_map(|p| [p.x as f32, p.y as f32]).collect()
+}
+
+/// The number of ways of tiling that [`Shape::tile`] knows.
+#[wasm_bindgen(js_name = kindCount)]
+pub fn kind_count() -> usize {
+    KINDS.len()
+}
+
+/// The outline of the largest patch of cells that are not zero, as x and y of each point.
+#[wasm_bindgen(js_name = traceOutline)]
+pub fn trace_outline(cells: &[u8], wide: usize) -> Option<Vec<f32>> {
+    let cells: Vec<bool> = cells.iter().map(|&cell| cell != 0).collect();
+    trace(&cells, wide).map(|outline| write(&outline))
+}
+
+/// A silhouette, ready to become a tile.
+#[wasm_bindgen]
+pub struct Shape {
+    goal: Goal,
+    reach: f64,
+}
+
+/// A floor: one or two pieces, and where their copies go.
+#[wasm_bindgen]
+pub struct Floor {
+    pieces: Vec<Piece>,
+    moves: Vec<Move>,
+    colours: Vec<usize>,
+}
+
+struct Piece {
+    outline: Vec<f32>,
+    origin: Vec<f32>,
+    likeness: f64,
+}
+
+impl Piece {
+    fn new(outline: &[Point], origin: &[Point], corners: &[usize], likeness: f64) -> Self {
+        let origin = write(&smooth(origin, &[], FINE));
+        Self { outline: write(&smooth(outline, corners, FINE)), origin, likeness }
+    }
+}
+
+impl Floor {
+    fn new(pieces: Vec<Piece>, steps: &[Move], middle: Point, reach: f64) -> Self {
+        let moves = spread(steps, middle, reach);
+        Self { pieces, colours: paint::colours(steps, &moves), moves }
+    }
+}
+
+#[wasm_bindgen]
+impl Shape {
+    /// `points` holds x and y of each point. `reach` is how far the floor goes, where the shape has
+    /// an area of one. Nothing when the points do not enclose anything.
+    #[wasm_bindgen(js_name = from)]
+    pub fn from_points(points: &[f32], reach: f64) -> Option<Shape> {
+        Goal::new(&read(points)).map(|goal| Shape { goal, reach })
+    }
+
+    /// The best tile of one kind, from zero to [`kind_count`].
+    pub fn tile(&self, kind: usize) -> Option<Floor> {
+        let tile = tiles(&self.goal, KINDS.get(kind)?, NORMAL).into_iter().next()?;
+        let piece = Piece::new(&tile.outline, &tile.origin, &tile.corners(), tile.likeness);
+        Some(Floor::new(vec![piece], &neighbours(&tile), point(0.0, 0.0), self.reach))
+    }
+
+    /// The best floor made of this shape and another one.
+    pub fn pair(&self, other: &Shape) -> Option<Floor> {
+        let found = pair(&self.goal, &other.goal, PAIR)?;
+        let [one, two] = found.corners();
+        let pieces = vec![
+            Piece::new(&found.first, &found.origins[0], &one, found.likeness[0]),
+            Piece::new(&found.second, &found.origins[1], &two, found.likeness[1]),
+        ];
+        Some(Floor::new(pieces, &found.neighbours(), point(0.0, 0.0), self.reach))
+    }
+}
+
+#[wasm_bindgen]
+impl Floor {
+    /// How many shapes the floor has: one or two.
+    #[wasm_bindgen(getter)]
+    pub fn count(&self) -> usize {
+        self.pieces.len()
+    }
+
+    /// The outline of a piece: x and y of each point.
+    pub fn outline(&self, piece: usize) -> Vec<f32> {
+        self.pieces[piece].outline.clone()
+    }
+
+    /// The silhouette the piece came from, point by point.
+    pub fn origin(&self, piece: usize) -> Vec<f32> {
+        self.pieces[piece].origin.clone()
+    }
+
+    /// Shared area over joint area of a piece and its silhouette, from 0 to 1.
+    pub fn likeness(&self, piece: usize) -> f64 {
+        self.pieces[piece].likeness
+    }
+
+    /// Five numbers for each copy, nearest first: 1 when mirrored, the turn and the shift.
+    pub fn moves(&self) -> Vec<f32> {
+        let numbers = |m: &Move| [f64::from(u8::from(m.mirrored)), m.turn.x, m.turn.y, m.shift.x, m.shift.y];
+        self.moves.iter().flat_map(numbers).map(|n| n as f32).collect()
+    }
+
+    /// A colour for each copy, from zero. Neighbours have different ones.
+    pub fn colours(&self) -> Vec<u8> {
+        self.colours.iter().map(|&colour| colour as u8).collect()
+    }
+}

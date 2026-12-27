@@ -1,0 +1,11 @@
+[package]
+name = "silhouette-tiles"
+description = "Turns silhouettes into tiles that cover the plane, one shape or two at a time"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[lints]
+workspace = true
