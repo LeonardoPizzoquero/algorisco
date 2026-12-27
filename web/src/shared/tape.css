@@ -1,5 +1,6 @@
-/* Plastic label tape: the letters are pressed into it and turn white where it stretches. */
-.tape {
+/* Plastic label tape: the letters are pressed into it and turn white where it stretches.
+   Without weight, so that a page can change it whatever the order of the styles. */
+:where(.tape) {
   --plastic: #1b1b1e;
   display: inline-block;
   padding: 0.42em 0.8em 0.4em;
