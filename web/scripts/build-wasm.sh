@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Compile the tools to WebAssembly and write the module to web/src/wasm.
+# Compile the tools to WebAssembly and write the modules to web/src/wasm.
 # Needs Rust. Where it is missing (the build machine of the site), it is installed first.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -31,6 +31,8 @@ else
   fi
 fi
 
-cargo build --release --locked -p algorisco-web --target wasm32-unknown-unknown
-"$tool" --target web --out-dir web/src/wasm \
-  "${CARGO_TARGET_DIR:-target}/wasm32-unknown-unknown/release/algorisco_web.wasm"
+cargo build --release --locked -p algorisco-web -p algorisco-chain --target wasm32-unknown-unknown
+for module in algorisco_web algorisco_chain; do
+  "$tool" --target web --out-dir web/src/wasm \
+    "${CARGO_TARGET_DIR:-target}/wasm32-unknown-unknown/release/$module.wasm"
+done

@@ -28,9 +28,12 @@ On Windows, set `CARGO_TARGET_DIR` to a short path if the linker cannot open a f
 | `crates/tiles/src/plane.rs`, `paint.rs`, `smooth.rs` | where the copies go, their colours, round outlines |
 | `crates/tiles/examples/` | `rank` and `pair_list`: the lists of the best tiles and pairs |
 | `crates/typist/src/` | `face.rs` the letters, `book.rs` the tree of words, `lib.rs` the choice of the words of a line |
+| `crates/contraption/src/` | `piece.rs` the pieces, `machine.rs` the design by trial, `rain.rs` the marbles, `bench.rs` the physics |
 | `web/wasm/` | what the browser can call, one module for each tool |
+| `web/wasm-chain/` | the same for the contraption, apart because of its physics engine |
 | `web/src/bichos/` | the page of the animals ([design](web/src/bichos/DESIGN.md)); `floor/` is the 3D scene |
 | `web/src/retrato/` | the page of the portraits ([design](web/src/retrato/DESIGN.md)); words and photos are in `web/public/retrato` |
+| `web/src/engenhoca/` | the page of the contraption ([design](web/src/engenhoca/DESIGN.md)); `scene/` is the 3D scene |
 | `web/src/home/`, `web/src/shared/` | the home page, and what all pages use |
 | `web/src/bichos/*.json` | the silhouettes, the ranking, and the floor that the page opens with (`npm run first`) |
 
@@ -40,6 +43,8 @@ On Windows, set `CARGO_TARGET_DIR` to a short path if the linker cannot open a f
 - **Both sides of an edge get the same treatment.** Anything that changes an outline after the fit must keep matching edges equal, or
   gaps appear.
 - **The machine writes only words of the book.** `tests/typing.rs` reads every line back.
+- **Every machine works.** `tests/works.rs` designs machines and checks that the ball turns the lever and that all dominoes fall.
+- **Messages stay in the link.** What comes after the `#` never goes to a server, not even to the visit counter.
 - **Every tool has its own look**, taken from the material it imitates. No generic cards, no gradients as decoration.
 - **Texts are short facts** for people without a technical background. Portuguese and English carry the same words.
 - **Silhouettes, books and photos must be in the public domain**, with the author named when known.

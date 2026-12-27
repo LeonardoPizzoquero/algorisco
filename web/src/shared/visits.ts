@@ -15,6 +15,7 @@ export function countVisits(host: string = location.hostname): boolean {
     layer.push(arguments);
   }
   gtag('js', new Date());
-  gtag('config', MEASUREMENT);
+  // Without what comes after the #, which may be a private message.
+  gtag('config', MEASUREMENT, { page_location: location.origin + location.pathname + location.search });
   return true;
 }

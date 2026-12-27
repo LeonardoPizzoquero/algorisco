@@ -1,0 +1,20 @@
+[package]
+name = "algorisco-chain"
+description = "The chain reaction of algorisco for the browser, apart from the other tools because of its physics engine"
+publish = false
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+chain-reaction = { path = "../../crates/contraption" }
+# The version of the wasm-bindgen tool in web/scripts/build-wasm.sh must be the same.
+wasm-bindgen = "=0.2.131"
+
+[lints]
+workspace = true

@@ -70,9 +70,41 @@ by their shape.
 - The same long words come back in dark areas, because few words are that long.
 - The words fit the picture, not each other: the lines make no sense.
 
+## Contraption
+
+![Seesaw, xylophone, toy car and dominoes on a yellow wall](docs/contraption.jpg)
+
+Write a message, add a photo and send the link. Whoever opens it lets a ball go, and a chain reaction ends with thousands of marbles
+that form the photo. The program designs a new machine each time.
+
+| | Result |
+|---|---|
+| Pieces | eight in every machine, in any order: ruler, dominoes, seesaw, nails, xylophone, pinwheel, toy car and pendulum |
+| Time to design a machine | 0.1 to 0.6 s on a desktop computer from 2020 |
+| Marbles | about 5,400 |
+| The photo in the link | a miniature of 72 × 90 points, up to 2.4 kB |
+
+### How it works
+
+1. A piece with random measures is put where the ball arrives, and the whole machine is simulated with
+   [Rapier](https://rapier.rs). If the ball gets stuck or leaves the wall, another one is tried. When nothing fits, the last piece goes.
+2. The ball goes down beside a tank and falls on a lever. The machine is accepted only if the lever turns.
+3. The marbles are discs that push each other away, with their own small solver. They fall once without colour. Then each one takes the
+   colour of the picture at the place where it stopped, and the film is shown from the start.
+4. Message, photo and machine are written in the part of the link after the `#`, which browsers do not send to servers.
+
+Related work: [a generator of Rube Goldberg machines](https://repository.falmouth.ac.uk/2749/1/RubeGoldberg_ICIDS17.pdf) with a planner
+(2017), and many sites to build one by hand. I did not find another that designs the machine and delivers a message with it.
+
+### Limits
+
+- Long words have few marbles for each letter. Short messages read better.
+- Details of a photo smaller than a marble are lost. A face should fill it.
+- Whoever has the link can see the message and the photo.
+
 ## The libraries
 
-`crates/tiles` and `crates/typist` are Rust libraries without dependencies:
+`crates/tiles` and `crates/typist` are Rust libraries without dependencies, and `crates/contraption` uses Rapier:
 
 ```rust
 use silhouette_tiles::{Goal, KINDS, NORMAL, plane, tiles};
@@ -85,7 +117,7 @@ let copies = plane::patch(&best.unwrap(), 6.0); // how to move the tile to cover
 ## Development
 
 [`AGENTS.md`](AGENTS.md) has the checks and the layout. Each tool of the site has its own
-design notes: [animals](web/src/bichos/DESIGN.md), [portrait](web/src/retrato/DESIGN.md).
+design notes: [animals](web/src/bichos/DESIGN.md), [portrait](web/src/retrato/DESIGN.md), [contraption](web/src/engenhoca/DESIGN.md).
 
 ## Credits
 
