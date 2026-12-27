@@ -78,7 +78,7 @@ app.innerHTML = `
   <footer>
     <span data-word="credits"></span>
     <a href="https://github.com/LeonardoPizzoquero/algorisco" data-word="code"></a>
-    <a href="/bichos/" data-word="tools"></a>
+    <a href="/" data-word="tools"></a>
     <button data-do="language" data-word="language"></button>
   </footer>
   <canvas class="loupe" hidden></canvas>
@@ -123,6 +123,8 @@ function openBook(id: string): Promise<string> {
 /** Starts a new sheet with the photo and the book on the desk. */
 async function type() {
   const id = ++order;
+  // On a phone, the photos and the books are below the machine.
+  if (slot.getBoundingClientRect().bottom < 200) slot.scrollIntoView({ behavior: 'smooth', block: 'end' });
   trouble = undefined;
   describe();
   if (!photo) return;
@@ -231,10 +233,10 @@ function describe() {
     status.textContent = fill(words.doneLoose, { letters: letters.toLocaleString(document.documentElement.lang) });
   } else {
     const all = text().split(/\s+/).filter(Boolean);
-    status.textContent = fill(words.done, {
+    status.textContent = fill(volume ? words.done : words.doneOwn, {
       words: all.length.toLocaleString(document.documentElement.lang),
       different: new Set(all).size.toLocaleString(document.documentElement.lang),
-      book: volume?.title ?? words.ownText.toLowerCase(),
+      book: volume?.title ?? '',
     });
     status.textContent += ` ${matchMedia('(hover: hover)').matches ? words.read : words.readTouch}`;
   }

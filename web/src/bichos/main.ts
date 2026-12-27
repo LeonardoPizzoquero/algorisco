@@ -44,6 +44,7 @@ let state: 'working' | 'none' | 'done' | 'choose' | 'badImage' = 'working';
 const app = document.querySelector<HTMLElement>('#app')!;
 app.innerHTML = `
   <section class="plate intro">
+    <a class="home" href="/">algorisco</a>
     <h1></h1>
     <p class="about"></p>
     <p class="status" role="status"></p>

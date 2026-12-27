@@ -23,7 +23,7 @@ const SHARPER: [(f32, f32); 2] = [(0.6, 1.2), (0.9, 6.0)];
 /// The share of cells that become pure paper or pure ink.
 const CLIP: f32 = 0.01;
 /// The price of a letter in a word that was used before, next to the error of a black cell left empty.
-const AGAIN: f32 = 6e-3;
+const AGAIN: f32 = 1.4e-2;
 /// The share of the ink that a line lacks, or has too much of, that the next line makes up for. Light
 /// greys become a word here and there in this way, and not empty paper.
 const CARRY: f32 = 0.8;

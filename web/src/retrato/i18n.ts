@@ -20,6 +20,7 @@ const pt = {
   text: 'Baixar texto',
   typing: 'Datilografando…',
   done: '{words} palavras de {book}, {different} diferentes.',
+  doneOwn: '{words} palavras do seu texto, {different} diferentes.',
   doneLoose: '{letters} letras.',
   read: 'Passe o mouse no papel para ler.',
   readTouch: 'Toque no papel para ler.',
@@ -33,7 +34,7 @@ const pt = {
   close: 'Fechar',
   credits: 'Livros do Projeto Gutenberg e fotos do Wikimedia Commons, em domínio público.',
   code: 'Código aberto',
-  tools: 'Outras ferramentas',
+  tools: 'Página inicial',
   language: 'English',
   sheet: 'Folha datilografada',
 };
@@ -61,6 +62,7 @@ const en: Words = {
   text: 'Save text',
   typing: 'Typing…',
   done: '{words} words from {book}, {different} of them different.',
+  doneOwn: '{words} words from your text, {different} of them different.',
   doneLoose: '{letters} letters.',
   read: 'Move over the paper to read it.',
   readTouch: 'Touch the paper to read it.',
@@ -74,7 +76,7 @@ const en: Words = {
   close: 'Close',
   credits: 'Books from Project Gutenberg and photos from Wikimedia Commons, in the public domain.',
   code: 'Source code',
-  tools: 'Other tools',
+  tools: 'Home page',
   language: 'Português',
   sheet: 'Typed sheet',
 };
