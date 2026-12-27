@@ -210,8 +210,8 @@ h1 .tape + .tape {
   transition: stroke-dashoffset 0.5s ease-in-out;
 }
 
-.own-photo {
-  --plastic: #a3160f;
+.own-photo.tape {
+  --tape: #a3160f;
   padding: 0.75em 1em;
 }
 
@@ -476,15 +476,15 @@ h1 .tape + .tape {
 }
 
 .keys [aria-pressed='true'] {
-  --plastic: #1d6b3c;
+  --tape: #1d6b3c;
 }
 
 [data-ribbon='red'] {
-  --plastic: #c02318;
+  --tape: #c02318;
 }
 
 [data-ribbon='blue'] {
-  --plastic: #1f4aa8;
+  --tape: #1f4aa8;
 }
 
 .shelf {
@@ -686,7 +686,7 @@ footer button {
 }
 
 .letter .main {
-  --plastic: #a3160f;
+  --tape: #a3160f;
 }
 
 .letter :focus-visible {
