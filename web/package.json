@@ -23,6 +23,7 @@
     "@fontsource-variable/gabarito": "^6.0.0",
     "@fontsource/courier-prime": "^6.0.0",
     "@fontsource/m-plus-rounded-1c": "^6.0.0",
+    "@fontsource/old-standard-tt": "^6.0.0",
     "three": "^0.188.0"
   },
   "devDependencies": {

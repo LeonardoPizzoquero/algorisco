@@ -76,4 +76,5 @@ O [`AGENTS.md`](AGENTS.md) tem as checagens e a organização do código.
 
 As silhuetas vêm do [PhyloPic](https://www.phylopic.org), e só entram as de domínio público. A página mostra o autor de cada uma
 quando ele é conhecido. As palavras vêm de livros do [Projeto Gutenberg](https://www.gutenberg.org), e as fotos, do
-[Wikimedia Commons](https://commons.wikimedia.org), todas em domínio público. Código com licença MIT.
+[Wikimedia Commons](https://commons.wikimedia.org), todas em domínio público. A máquina de escrever, a mesa e a bancada das páginas são imagens feitas com um modelo de IA. Código com
+licença MIT.

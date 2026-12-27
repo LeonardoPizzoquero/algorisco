@@ -1,12 +1,15 @@
 import '@fontsource/courier-prime/latin-400.css';
 import '@fontsource/m-plus-rounded-1c/latin-500.css';
 import '@fontsource/m-plus-rounded-1c/latin-800.css';
+import '@fontsource/old-standard-tt/latin-700.css';
+import '../shared/tape.css';
 import './style.css';
 import { chosenLanguage, fill, rememberLanguage } from '../shared/language.ts';
 import { save } from '../shared/save.ts';
 import { countVisits } from '../shared/visits.ts';
 import { ASCII, differentWords, lettersOf, PHOTOS, VOLUMES } from './books.ts';
 import { WORDS } from './i18n.ts';
+import { Keyboard } from './keyboard.ts';
 import { readPhoto, type Photo } from './photo.ts';
 import { Clatter } from './sound.ts';
 import { loadFace, Paper, picturesOf, RIBBONS, type Ribbon } from './type.ts';
@@ -35,44 +38,50 @@ let typing = false;
 let struck = 0;
 let trouble: 'badPicture' | 'badBook' | undefined;
 
+/** The circle that a red wax pencil draws around the chosen print. */
+const CIRCLE =
+  '<svg viewBox="0 0 100 120" aria-hidden="true"><path pathLength="1" d="M30 9C62-2 96 14 97 58S74 118 45 115 2 92 5 54 26 6 62 8 84 20 88 28"/></svg>';
+
 const app = document.querySelector<HTMLElement>('#app')!;
 app.innerHTML = `
+  <div class="room"></div>
   <header>
     <h1></h1>
-    <p data-word="about"></p>
+    <p class="card" data-word="about"></p>
     <section class="photos">
-      <h2 data-word="photos"></h2>
+      <h2 class="tape" data-word="photos"></h2>
       <div class="prints">
         ${PHOTOS.map(
           ({ id, name }) =>
-            `<button class="print" data-photo="${id}" aria-label="${name}"><img src="/retrato/fotos/${id}.jpg" alt="" width="64" height="80" /></button>`,
+            `<button class="print" data-photo="${id}" aria-label="${name}"><img src="/retrato/fotos/${id}.jpg" alt="" width="64" height="80" />${CIRCLE}</button>`,
         ).join('')}
       </div>
-      <button class="own-photo" data-do="upload" data-word="upload"></button>
+      <button class="own-photo tape" data-do="upload" data-word="upload"></button>
       <input type="file" accept="image/*" hidden />
     </section>
   </header>
-  <div class="slot"><div class="sheet"></div></div>
   <section class="shelf">
-    <h2 data-word="books"></h2>
+    <h2 class="tape" data-word="books"></h2>
     ${VOLUMES.map(
       ({ id, title, author, cloth, ink }, i) =>
-        `<button class="volume" data-book="${id}" style="--cloth:${cloth};--ink:${ink};--in:${(i * 37) % 5}"><strong>${title}</strong><span>${author}</span></button>`,
+        `<button class="volume" data-book="${id}" style="--cloth:${cloth};--ink:${ink};--in:${(i * 37) % 5};--thick:${46 + ((i * 29) % 4) * 4}px"><strong>${title}</strong><span>${author}</span></button>`,
     ).join('')}
     <button class="volume pages" data-do="own"><strong data-word="ownText"></strong><span data-word="ownNote"></span></button>
     <button class="volume pages" data-book="loose"><strong data-word="loose"></strong><span data-word="looseNote"></span></button>
   </section>
-  <section class="machine">
-    <div class="platen"></div>
-    <label class="spool"><input type="range" name="columns" min="70" max="170" step="5" value="140" /><i></i><span data-word="columns"></span></label>
+  <section class="typewriter">
+    <img class="machine" src="/materiais/maquina.webp" alt="" width="1412" height="1114" />
+    <div class="slot"><div class="sheet"></div></div>
+    <img class="front" src="/materiais/maquina-frente.webp" alt="" width="1412" height="200" />
+    <label class="spool"><input type="range" name="columns" min="70" max="170" step="5" value="140" /><i></i><span><span data-word="columns"></span> <b></b></span></label>
+    <label class="spool"><input type="range" name="ink" min="0.6" max="1.5" step="0.05" value="1" /><i></i><span><span data-word="ink"></span> <b></b></span></label>
     <p class="status" role="status"></p>
-    <label class="spool"><input type="range" name="ink" min="0.6" max="1.5" step="0.05" value="1" /><i></i><span data-word="ink"></span></label>
     <div class="keys">
-      <button data-do="sound" aria-pressed="false" data-word="sound"></button>
-      <button data-do="ribbon"></button>
-      <button data-do="picture" data-word="picture"></button>
-      <button data-do="copy" data-word="copy"></button>
-      <button data-do="text" data-word="text"></button>
+    <button class="tape" data-do="sound" aria-pressed="false" data-word="sound"></button>
+    <button class="tape" data-do="ribbon"></button>
+    <button class="tape" data-do="picture" data-word="picture"></button>
+    <button class="tape" data-do="copy" data-word="copy"></button>
+    <button class="tape" data-do="text" data-word="text"></button>
     </div>
   </section>
   <footer>
@@ -81,21 +90,25 @@ app.innerHTML = `
     <a href="/" data-word="tools"></a>
     <button data-do="language" data-word="language"></button>
   </footer>
-  <canvas class="loupe" hidden></canvas>
+  <div class="loupe" hidden><canvas></canvas></div>
   <dialog class="letter" aria-labelledby="letter-title">
     <form method="dialog">
       <h2 id="letter-title" data-word="dialogTitle"></h2>
       <p data-word="dialogNote"></p>
       <textarea rows="9" aria-labelledby="letter-title"></textarea>
       <p class="few" role="alert"></p>
-      <div><button value="close" data-word="close"></button><button value="use" class="main" data-word="use"></button></div>
+      <div><button class="tape" value="close" data-word="close"></button><button class="tape main" value="use" data-word="use"></button></div>
     </form>
   </dialog>`;
 
 const one = <T extends Element>(selector: string) => app.querySelector<T>(selector)!;
 const sheet = one<HTMLElement>('.sheet');
 const slot = one<HTMLElement>('.slot');
-const loupe = one<HTMLCanvasElement>('.loupe');
+const loupe = one<HTMLElement>('.loupe');
+const glass = one<HTMLCanvasElement>('.loupe canvas');
+const typewriter = one<HTMLElement>('.typewriter');
+const keyboard = new Keyboard(one<HTMLImageElement>('.machine'));
+one('.machine').after(keyboard.canvas);
 const status = one<HTMLElement>('.status');
 const letter = one<HTMLDialogElement>('.letter');
 const draft = one<HTMLTextAreaElement>('textarea');
@@ -183,6 +196,7 @@ function raise() {
   if (!paper) return;
   const outside = typing ? paper.outside(typed.row) : 1;
   sheet.style.translate = `0 ${(1 - outside) * 100}%`;
+  sheet.style.setProperty('--outside', `${outside * 100}%`);
 }
 
 /** Types as many letters as this moment allows. */
@@ -213,8 +227,10 @@ function frame() {
   const speed = (paper.rows * paper.columns * 0.6) / (TYPING * 1000);
   strike(steady.matches ? Infinity : speed * (now - struck));
   struck = now;
+  if (!steady.matches) keyboard.press(now);
   if (typed.row >= paper.rows) {
     typing = false;
+    keyboard.rest();
     clatter.bell();
     describe();
   } else requestAnimationFrame(frame);
@@ -225,6 +241,8 @@ const text = () => lines.map((line) => line.text.trimEnd()).join('\n');
 
 function describe() {
   const volume = VOLUMES.find((one) => one.id === book);
+  typewriter.classList.toggle('typing', typing);
+  app.classList.toggle('busy', typing);
   status.classList.toggle('bad', trouble !== undefined);
   if (trouble) status.textContent = words[trouble];
   else if (typing || !paper) status.textContent = typing ? `${words.typing} ${words.finish}` : words.typing;
@@ -249,8 +267,11 @@ function describe() {
   for (const name of ['picture', 'copy', 'text']) {
     one<HTMLButtonElement>(`[data-do="${name}"]`).disabled = typing || !paper;
   }
-  one<HTMLElement>('[data-do="ribbon"]').innerHTML =
-    `${fill(words.ribbon, { colour: words.ribbons[ribbon] })}<i style="background:${RIBBONS[ribbon]}"></i>`;
+  const tape = one<HTMLElement>('[data-do="ribbon"]');
+  tape.textContent = fill(words.ribbon, { colour: words.ribbons[ribbon] });
+  tape.dataset.ribbon = ribbon;
+  one('.spool b').textContent = String(columns.valueAsNumber);
+  one('.spool ~ .spool b').textContent = `${Math.round(ink.valueAsNumber * 100)}%`;
   for (const dial of [columns, ink]) {
     const turn = (dial.valueAsNumber - Number(dial.min)) / (Number(dial.max) - Number(dial.min));
     dial.parentElement!.style.setProperty('--turn', `${turn * 270 - 135}deg`);
@@ -261,7 +282,10 @@ function speak() {
   words = WORDS[language];
   document.documentElement.lang = language === 'pt' ? 'pt-BR' : 'en';
   document.title = words.title;
-  one('h1').textContent = words.title;
+  one('h1').innerHTML = words.title
+    .split(' ')
+    .map((word) => `<span class="tape">${word}</span>`)
+    .join(' ');
   app.querySelectorAll<HTMLElement>('[data-word]').forEach((element) => {
     element.textContent = words[element.dataset.word as Exclude<keyof typeof words, 'ribbons'>];
   });
@@ -370,18 +394,18 @@ for (const dial of [columns, ink]) {
 function look(event: PointerEvent) {
   if (!paper || typing) return;
   const box = paper.canvas.getBoundingClientRect();
-  const size = loupe.clientWidth || 230;
   const scale = devicePixelRatio;
   loupe.hidden = false;
-  loupe.width = loupe.height = size * scale;
-  const context = loupe.getContext('2d')!;
+  const size = loupe.offsetWidth;
+  glass.width = glass.height = glass.clientWidth * scale;
+  const context = glass.getContext('2d')!;
   const zoom = 1.15 * scale;
   const [x, y] = [event.clientX - box.left, event.clientY - box.top].map(
     (at) => (at * paper!.canvas.width) / box.width,
   );
-  context.fillStyle = '#a9b8ea';
-  context.fillRect(0, 0, loupe.width, loupe.height);
-  context.setTransform(zoom, 0, 0, zoom, loupe.width / 2 - x * zoom, loupe.height / 2 - y * zoom);
+  context.fillStyle = '#5c7f8c';
+  context.fillRect(0, 0, glass.width, glass.height);
+  context.setTransform(zoom, 0, 0, zoom, glass.width / 2 - x * zoom, glass.height / 2 - y * zoom);
   context.drawImage(paper.canvas, 0, 0);
   // Above the finger, so that it does not hide the words.
   const lift = event.pointerType === 'mouse' ? 0 : size * 0.7;

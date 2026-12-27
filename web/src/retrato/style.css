@@ -1,17 +1,25 @@
+/* How much of the machine shows above the edge of the window, in pixels of its picture. */
+@property --crop {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 598;
+}
+
 :root {
-  --desk: #a9b8ea;
-  --ink: #1c1b33;
-  --red: #d8231b;
-  --red-dark: #a5120e;
-  --orange: #ff8a1f;
-  --key: #1b1a1f;
-  --machine: 236px;
+  --wall: #5b7e8b;
+  --ink: #1c1b20;
+  --wax: #e0261c;
+  --tall: max(100dvh, 620px);
+  /* Width of the machine and, from it, the size of one pixel of its picture. */
+  --wide: min(790px, 100vw - 580px, 92vh);
+  --u: calc(var(--wide) / 1412);
+  --side: clamp(16px, 2.4vw, 44px);
   font-family: 'M PLUS Rounded 1c', sans-serif;
   font-weight: 500;
   font-size: 16px;
   line-height: 1.45;
-  color: var(--ink);
-  background: var(--desk);
+  color: #fff;
+  background: #2a170c;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -37,122 +45,249 @@ button {
 }
 
 :focus-visible {
-  outline: 3px solid var(--ink);
+  outline: 3px solid #fff;
   outline-offset: 3px;
+  box-shadow: 0 0 0 9px #111;
 }
 
 h1,
-h2 {
-  margin: 0;
-  font-weight: 800;
-  line-height: 1.05;
-}
-
-h1 {
-  font-size: clamp(30px, 2.8vw, 48px);
-  letter-spacing: -0.03em;
-  overflow-wrap: anywhere;
-}
-
-h2 {
-  font-size: 18px;
-}
-
+h2,
 p {
   margin: 0;
 }
 
+/* The wall and the desk. The camera looks up a little when the sheet is ready. */
+.room {
+  position: fixed;
+  z-index: -1;
+  inset: 0 0 -5vh;
+  background: url('/materiais/mesa.webp') right bottom / max(118vw, 187vh) auto;
+  translate: 0 0;
+  transition: translate 0.9s cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+.busy .room {
+  translate: 0 -5vh;
+}
+
 #app {
+  position: relative;
   display: grid;
-  grid-template: 1fr auto / minmax(230px, 1fr) minmax(0, 660px) minmax(230px, 1fr);
-  grid-template-areas:
-    'head slot shelf'
-    'head machine shelf'
-    'foot foot foot';
-  column-gap: clamp(20px, 3.4vw, 56px);
-  height: 100dvh;
-  min-height: 640px;
-  padding: 0 clamp(16px, 2.6vw, 40px);
+  grid-template: var(--tall) / minmax(0, 1fr) var(--wide) minmax(0, 1fr);
+  height: var(--tall);
+  padding: 0 var(--side);
   overflow: clip;
 }
 
 header {
-  grid-area: head;
-  padding: 34px 0 60px;
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 36px 10px 0 0;
 }
 
-header p {
-  margin-top: 14px;
-  max-width: 36ch;
+h1 {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+h1 .tape {
+  font-size: clamp(17px, 1.72vw, 28px);
+  rotate: -1.2deg;
+}
+
+h1 .tape + .tape {
+  margin: 5px 0 0 14px;
+  rotate: 0.7deg;
+}
+
+/* Paper, typed and held to the wall with masking tape. */
+.card {
+  position: relative;
+  margin: 34px 0 0 4px;
+  padding: 22px 20px 18px;
+  max-width: 250px;
+  background: url('/materiais/papel.webp'), linear-gradient(115deg, #fbf8ec, #ece5d2);
+  box-shadow:
+    1px 2px 2px rgb(10 18 24 / 0.35),
+    7px 12px 20px rgb(10 18 24 / 0.38);
+  color: var(--ink);
+  font:
+    15px/1.38 'Courier Prime',
+    monospace;
+  rotate: 0.8deg;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: -11px;
+  left: calc(50% - 38px);
+  width: 76px;
+  height: 24px;
+  background:
+    repeating-linear-gradient(92deg, rgb(255 255 255 / 0.09) 0 2px, transparent 2px 5px), rgb(226 201 146 / 0.86);
+  box-shadow: 0 1px 2px rgb(10 18 24 / 0.3);
+  rotate: -2.5deg;
 }
 
 .photos {
-  margin-top: 30px;
+  margin-top: 34px;
+}
+
+.photos h2 {
+  rotate: -0.8deg;
 }
 
 .prints {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin: 12px 0 14px;
+  gap: 14px 16px;
+  max-width: 190px;
+  margin: 16px 0 18px;
 }
 
-/* Contact prints with a white border, as the lab used to give them. */
+/* Photographs with a white border, as the lab used to give them. */
 .print {
-  padding: 5px 5px 14px;
-  background: #fff;
-  box-shadow: 0 2px 3px rgb(28 27 51 / 0.35);
-  rotate: -2deg;
+  position: relative;
+  padding: 5px 5px 15px;
+  background: url('/materiais/papel.webp'), linear-gradient(115deg, #fff, #e9e6de);
+  box-shadow:
+    1px 1px 1px rgb(10 18 24 / 0.4),
+    5px 8px 13px rgb(10 18 24 / 0.4);
+  rotate: -2.4deg;
   transition: translate 0.15s;
 }
 
 .print:nth-child(2n) {
-  rotate: 1.6deg;
+  rotate: 1.9deg;
+}
+
+.print:nth-child(3n) {
+  rotate: -0.6deg;
+}
+
+.print::after {
+  content: '';
+  position: absolute;
+  inset: 5px 5px 15px;
+  background: linear-gradient(118deg, rgb(255 255 255 / 0.34), transparent 34% 78%, rgb(255 255 255 / 0.12));
+  box-shadow: inset 0 0 1px rgb(0 0 0 / 0.6);
 }
 
 .print img {
   display: block;
-  width: 58px;
-  height: 72px;
+  width: 66px;
+  height: 82px;
   object-fit: cover;
 }
 
 .print:hover {
-  translate: 0 -3px;
+  translate: 0 -4px;
 }
 
-.print[aria-pressed='true'] {
-  box-shadow:
-    0 0 0 3px var(--red),
-    0 2px 3px rgb(28 27 51 / 0.35);
+.print svg {
+  position: absolute;
+  z-index: 1;
+  inset: -9px -10px -8px;
+  width: calc(100% + 20px);
+  height: calc(100% + 17px);
+  overflow: visible;
+  fill: none;
+  stroke: var(--wax);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  visibility: hidden;
+}
+
+.print[aria-pressed='true'] svg {
+  visibility: visible;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.5s ease-in-out;
 }
 
 .own-photo {
-  padding: 10px 18px;
-  border-radius: 12px;
-  background: var(--ink);
-  color: #fff;
-  font-weight: 800;
+  --plastic: #a3160f;
+  padding: 0.75em 1em;
 }
 
-.own-photo:hover {
-  background: var(--red);
-}
-
-.slot {
-  grid-area: slot;
+.typewriter {
+  --crop: 598;
+  grid-area: 1 / 2;
+  align-self: start;
   position: relative;
-  min-height: 0;
-  margin-top: 22px;
-  overflow: hidden;
+  height: calc(1114 * var(--u));
+  margin-top: var(--tall);
+  translate: 0 calc(var(--crop) * var(--u) * -1);
+  transition: --crop 0.9s cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+/* While it types, the keyboard is in sight. */
+.typewriter.typing {
+  --crop: 752;
+}
+
+.typewriter > * {
+  position: absolute;
+}
+
+/* The shadow on the desk, away from the window. */
+.typewriter::before {
+  content: '';
+  position: absolute;
+  inset: calc(560 * var(--u)) calc(-70 * var(--u)) calc(-10 * var(--u)) calc(60 * var(--u));
+  background: rgb(18 7 2 / 0.72);
+  border-radius: 40px;
+  filter: blur(calc(34 * var(--u)));
+}
+
+.machine,
+.front {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+}
+
+.machine {
+  filter: drop-shadow(calc(16 * var(--u)) calc(10 * var(--u)) calc(14 * var(--u)) rgb(12 14 18 / 0.5));
+}
+
+.front {
+  pointer-events: none;
+}
+
+.pressed {
+  top: calc(570 * var(--u));
+  left: 0;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+/* From the top of the window to the line that is being typed, as wide as the roller. */
+.slot {
+  left: calc(272 * var(--u));
+  width: calc(964 * var(--u));
+  bottom: calc((1114 - 194) * var(--u));
+  height: calc(var(--tall) - 18px - (var(--crop) - 194) * var(--u));
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  clip-path: inset(-60px -260px 0);
 }
 
 .sheet {
+  position: relative;
   flex: none;
-  box-shadow: 0 0 14px rgb(28 27 51 / 0.28);
+  overflow: hidden;
+  box-shadow:
+    1px 1px 1px rgb(10 18 24 / 0.4),
+    14px 14px 34px rgb(10 18 24 / 0.42);
   cursor: crosshair;
   touch-action: pan-y;
 }
@@ -163,115 +298,119 @@ header p {
   height: 100%;
 }
 
+.sheet::before,
+.sheet::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+
+.sheet::before {
+  inset: 0;
+  background: url('/materiais/papel.webp'), linear-gradient(100deg, transparent 55%, rgb(60 44 20 / 0.13));
+}
+
+/* The paper bends over the roller. */
+.sheet::after {
+  --bend: calc(150 * var(--u));
+  top: calc(var(--outside, 0%) - var(--bend));
+  left: 0;
+  right: 0;
+  height: var(--bend);
+  background: linear-gradient(transparent, rgb(255 255 255 / 0.35) 24%, rgb(40 28 14 / 0.05) 48%, rgb(30 20 10 / 0.5));
+}
+
 .loupe {
   position: fixed;
   top: 0;
   left: 0;
   z-index: 5;
-  width: 230px;
-  height: 230px;
+  width: 250px;
+  height: 250px;
+  padding: 11px;
   border-radius: 50%;
-  border: 7px solid var(--key);
-  box-shadow: 0 10px 22px rgb(28 27 51 / 0.45);
+  background: conic-gradient(
+    from 320deg,
+    #fff3c4,
+    #a87a2a 14%,
+    #5c3c10 34%,
+    #c99a45 50%,
+    #7a5419 68%,
+    #f0d489 88%,
+    #fff3c4
+  );
+  box-shadow:
+    inset 0 0 3px #2a1a05,
+    0 16px 30px rgb(10 12 16 / 0.55);
   pointer-events: none;
 }
 
-.machine {
-  grid-area: machine;
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: 104px 1fr 104px;
-  align-items: center;
-  gap: 0 14px;
-  height: var(--machine);
-  padding: 40px 22px 0;
-  background: var(--red);
-  border-radius: 26px 26px 0 0;
-  box-shadow:
-    inset 0 3px 0 rgb(255 255 255 / 0.3),
-    inset 0 -30px 40px var(--red-dark);
-  color: #fff;
+.loupe canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
 }
 
-/* The black roller that holds the paper, with a knob at each end. */
-.platen {
-  position: absolute;
-  top: -9px;
-  left: -16px;
-  right: -16px;
-  height: 34px;
-  border-radius: 7px;
-  background: linear-gradient(#4a4852, #19181d 45%, #0c0b0e);
-}
-
-.platen::before,
-.platen::after {
+.loupe::after {
   content: '';
   position: absolute;
-  top: -5px;
-  bottom: -5px;
-  width: 20px;
-  border-radius: 5px;
-  background: repeating-linear-gradient(#0c0b0e 0 3px, #3a3841 3px 5px);
-}
-
-.platen::before {
-  left: -14px;
-}
-
-.platen::after {
-  right: -14px;
-}
-
-.status {
-  align-self: center;
-  text-align: center;
-  font-size: 15px;
-  line-height: 1.35;
-  min-height: 4.05em;
-  display: grid;
-  place-content: center;
-}
-
-.status.bad {
-  font-weight: 800;
-}
-
-/* The two orange caps of the ribbon spools are the dials. */
-.spool {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 5px;
-  font-size: 13px;
-  line-height: 1.15;
-  text-align: center;
-}
-
-.spool i {
-  position: relative;
-  width: 62px;
-  height: 62px;
+  inset: 11px;
   border-radius: 50%;
-  background: var(--orange);
+  background: radial-gradient(circle at 30% 20%, rgb(255 255 255 / 0.35), transparent 32%);
   box-shadow:
-    inset 0 0 0 7px var(--orange),
-    inset 0 0 0 9px #c65d00,
-    0 4px 0 #9c1410;
-  rotate: var(--turn, 0deg);
+    inset 0 0 0 1.5px #3b260a,
+    inset 0 0 22px rgb(20 12 4 / 0.4);
+}
+
+/* The caps of the ribbon spools are the dials. */
+.spool {
+  top: calc(170 * var(--u));
+  left: calc(180 * var(--u));
+  width: calc(325 * var(--u));
+  height: calc(184 * var(--u));
+}
+
+.spool ~ .spool {
+  left: calc(963 * var(--u));
+}
+
+/* A mark painted on the cap, seen from the same angle as the cap. */
+.spool i {
+  position: absolute;
+  top: calc(6 * var(--u));
+  left: 50%;
+  width: calc(218 * var(--u));
+  height: calc(218 * var(--u));
+  margin-left: calc(-109 * var(--u));
+  transform: translateY(calc(-59 * var(--u))) scaleY(0.46) rotate(var(--turn, 0deg));
+  transition: transform 0.12s;
 }
 
 .spool i::after {
   content: '';
   position: absolute;
-  left: 50%;
-  top: 4px;
-  width: 6px;
-  height: 20px;
-  margin-left: -3px;
-  border-radius: 3px;
-  background: var(--key);
+  top: calc(9 * var(--u));
+  left: calc(50% - 7 * var(--u));
+  width: calc(14 * var(--u));
+  height: calc(58 * var(--u));
+  border-radius: calc(4 * var(--u));
+  background: #fff6e4;
+  box-shadow: 0 0 2px rgb(90 30 0 / 0.9);
+}
+
+.spool > span {
+  position: absolute;
+  inset: auto -20px 0;
+  text-align: center;
+  font-size: clamp(10.5px, calc(25 * var(--u)), 14px);
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 1px 1px rgb(60 0 0 / 0.7);
+}
+
+.spool b {
+  font-weight: 800;
 }
 
 .spool input {
@@ -284,135 +423,208 @@ header p {
   cursor: ew-resize;
 }
 
-.spool input:focus-visible + i {
+.spool input:focus-visible ~ span {
   outline: 3px solid #fff;
-  outline-offset: 3px;
+  outline-offset: 4px;
+}
+
+.status {
+  top: calc(374 * var(--u));
+  left: calc(165 * var(--u));
+  right: calc(150 * var(--u));
+  height: calc(82 * var(--u));
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font-size: clamp(12.5px, calc(27 * var(--u)), 15px);
+  line-height: 1.32;
+  text-shadow: 0 1px 1px rgb(60 0 0 / 0.6);
+}
+
+.status.bad {
+  font-weight: 800;
 }
 
 .keys {
-  grid-column: 1 / -1;
-  align-self: end;
+  top: calc(470 * var(--u));
+  left: calc(140 * var(--u));
+  right: calc(130 * var(--u));
   display: flex;
   justify-content: center;
-  gap: 8px;
-  padding: 10px 0 34px;
+  gap: calc(11 * var(--u));
 }
 
-.keys button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 14px;
-  border-radius: 9px;
-  background: var(--key);
-  box-shadow:
-    inset 0 2px 0 #55535f,
-    0 4px 0 #06050a;
-  font-size: 14px;
-  white-space: nowrap;
+.keys .tape {
+  padding: 0 0.7em;
+  height: max(26px, calc(62 * var(--u)));
+  font-size: clamp(9px, calc(20.5 * var(--u)), 11.5px);
+  letter-spacing: 0.07em;
 }
 
-.keys button:active:enabled {
-  translate: 0 3px;
-  box-shadow:
-    inset 0 2px 0 #55535f,
-    0 1px 0 #06050a;
+.keys .tape:nth-child(2n) {
+  rotate: 0.5deg;
 }
 
-.keys button:disabled {
-  color: #a3a0b0;
+.keys .tape:nth-child(3n + 1) {
+  rotate: -0.6deg;
+}
+
+.keys .tape:disabled {
+  color: #a9a7ab;
+  text-shadow: 0 1.5px 1px rgb(0 0 0 / 0.75);
   cursor: default;
 }
 
-.keys button[aria-pressed='true'] {
-  color: var(--orange);
+.keys [aria-pressed='true'] {
+  --plastic: #1d6b3c;
 }
 
-.keys i {
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  border: 1.5px solid #fff;
+[data-ribbon='red'] {
+  --plastic: #c02318;
 }
 
-.keys :focus-visible {
-  outline-color: #fff;
+[data-ribbon='blue'] {
+  --plastic: #1f4aa8;
 }
 
 .shelf {
-  grid-area: shelf;
+  grid-area: 1 / 3;
   align-self: end;
-  display: grid;
-  padding-bottom: 64px;
+  position: relative;
+  padding: 0 0 34px 34px;
 }
 
 .shelf h2 {
-  margin-bottom: 14px;
+  margin: 0 0 18px 8px;
+  rotate: 0.9deg;
 }
 
-/* A pile of books seen from the side. */
+/* The shadow of the pile on the desk. */
+.shelf::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: auto -26px 16px 40px;
+  height: 60%;
+  background: rgb(18 7 2 / 0.6);
+  filter: blur(18px);
+}
+
+/* A pile of cloth books seen from their spines. */
 .volume {
+  position: relative;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
-  min-height: 46px;
+  width: calc(100% - var(--in) * 5px - (4 - var(--in)) * 4px);
+  min-height: var(--thick, 48px);
   margin: 0 calc(var(--in) * 5px) 0 calc((4 - var(--in)) * 4px);
-  padding: 9px 14px 8px 18px;
-  background: var(--cloth);
+  padding: 5px 26px;
+  background:
+    linear-gradient(
+      rgb(255 255 255 / 0.34),
+      rgb(255 255 255 / 0.12) 16%,
+      transparent 42%,
+      rgb(0 0 0 / 0.2) 78%,
+      rgb(0 0 0 / 0.55)
+    ),
+    linear-gradient(90deg, rgb(0 0 0 / 0.4), transparent 5px calc(100% - 5px), rgb(0 0 0 / 0.4)),
+    url('/materiais/tecido.webp') 0 0 / 128px,
+    var(--cloth);
+  border-radius: 5px / 9px;
+  box-shadow:
+    0 1px 1px rgb(0 0 0 / 0.7),
+    0 3px 5px rgb(0 0 0 / 0.35);
   color: var(--ink);
   text-align: left;
-  border-radius: 5px 2px 2px 5px;
-  box-shadow:
-    inset 9px 0 0 -4px rgb(0 0 0 / 0.16),
-    inset 0 -4px 0 rgb(0 0 0 / 0.16),
-    0 1px 0 rgb(28 27 51 / 0.5);
-  transition: translate 0.18s;
+  transition: translate 0.22s;
+}
+
+/* Two pressed lines at each end of the spine. */
+.volume::before {
+  content: '';
+  position: absolute;
+  inset: 1px 11px 2px;
+  border: solid;
+  border-width: 0 1.5px;
+  outline: 1px solid transparent;
+  background:
+    linear-gradient(currentColor, currentColor) 5px 0 / 1px 100% no-repeat,
+    linear-gradient(currentColor, currentColor) calc(100% - 5px) 0 / 1px 100% no-repeat;
+  opacity: 0.72;
 }
 
 .volume strong {
-  font-size: 17px;
-  font-weight: 800;
-  line-height: 1.15;
+  font:
+    700 18px/1.05 'Old Standard TT',
+    serif;
+  text-shadow:
+    0 1px 0 rgb(255 255 255 / 0.22),
+    0 -1px 1px rgb(0 0 0 / 0.38);
 }
 
 .volume span {
-  font-size: 12px;
-  line-height: 1.15;
+  font-size: 11.5px;
+  line-height: 1.1;
   text-align: right;
+  text-shadow: 0 -1px 1px rgb(0 0 0 / 0.25);
 }
 
 .volume:hover {
-  translate: -8px 0;
+  translate: -10px 0;
 }
 
 .volume[aria-pressed='true'] {
-  translate: -26px 0;
+  translate: -34px 0;
 }
 
-/* Loose pages on top of the pile. */
+/* Folders with loose sheets, below the books. */
 .pages {
-  --in: 1;
-  --cloth: #fff;
-  --ink: #1c1b33;
-  border-radius: 1px;
+  --in: 2;
+  --cloth: #d7b27a;
+  --ink: #2b1a0a;
+  min-height: 44px;
+  padding: 3px 14px 9px;
+  background:
+    repeating-linear-gradient(#f7f3e8 0 1.5px, #b7ae99 1.5px 2.5px) 0 calc(100% - 3px) / 100% 7px no-repeat,
+    linear-gradient(rgb(255 255 255 / 0.35), transparent 30% 88%, rgb(0 0 0 / 0.35)),
+    url('/materiais/papel.webp'),
+    var(--cloth);
+  border-radius: 2px;
 }
 
 .pages + .pages {
-  --in: 3;
+  --in: 0;
+  --cloth: #c59c74;
+}
+
+.pages::before {
+  content: none;
+}
+
+.pages strong {
+  font:
+    400 16px/1.1 'Courier Prime',
+    monospace;
+  text-shadow: none;
+}
+
+.pages span {
+  text-shadow: none;
 }
 
 footer {
-  position: fixed;
-  left: clamp(16px, 2.6vw, 40px);
+  position: absolute;
+  left: var(--side);
   bottom: 14px;
   display: flex;
   flex-wrap: wrap;
   gap: 2px 16px;
-  max-width: calc((100vw - 660px) / 2 - 60px);
+  max-width: calc((100vw - var(--wide)) / 2 - var(--side) + 10px);
   font-size: 13px;
   line-height: 1.35;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.8);
 }
 
 footer a,
@@ -424,38 +636,42 @@ footer button {
 
 .letter {
   width: min(560px, 94vw);
-  padding: 26px;
+  padding: 28px;
   border: 0;
-  background: #fff;
+  background: url('/materiais/papel.webp'), linear-gradient(115deg, #fdfaf0, #ece5d2);
   color: var(--ink);
-  box-shadow: 0 20px 50px rgb(28 27 51 / 0.5);
+  font:
+    16px/1.4 'Courier Prime',
+    monospace;
+  box-shadow: 0 24px 60px rgb(5 6 10 / 0.7);
 }
 
 .letter::backdrop {
-  background: rgb(28 27 51 / 0.45);
+  background: rgb(20 12 8 / 0.6);
 }
 
 .letter h2 {
   font-size: 24px;
+  font-weight: 400;
   margin-bottom: 8px;
 }
 
 .letter textarea {
   width: 100%;
   margin-top: 14px;
-  padding: 12px;
-  border: 2px solid var(--ink);
+  padding: 4px 6px;
+  border: 0;
   border-radius: 0;
-  font:
-    16px/1.4 'Courier Prime',
-    monospace;
+  background: repeating-linear-gradient(transparent 0 25px, #9db4c4 25px 26px) local 0 3px;
+  color: inherit;
+  font: inherit;
+  line-height: 26px;
   resize: vertical;
 }
 
 .few {
   min-height: 1.45em;
-  color: var(--red-dark);
-  font-weight: 800;
+  color: #a3160f;
 }
 
 .letter div {
@@ -465,30 +681,85 @@ footer button {
   margin-top: 8px;
 }
 
-.letter button {
-  padding: 11px 18px;
-  border-radius: 12px;
-  border: 2px solid var(--ink);
+.letter .tape {
+  padding: 0.85em 1.1em;
 }
 
 .letter .main {
-  background: var(--red);
-  border-color: var(--red);
-  color: #fff;
-  font-weight: 800;
+  --plastic: #a3160f;
 }
 
-@media (max-width: 1080px) {
+.letter :focus-visible {
+  outline-color: var(--ink);
+  box-shadow: none;
+}
+
+/* Room for the lamp at the left. */
+@media (min-width: 1680px) {
+  .room {
+    background-size: max(100vw, 187vh) auto;
+  }
+
+  header {
+    margin-left: 10.5vw;
+  }
+}
+
+@media (max-height: 760px) and (min-width: 1101px) {
+  .card {
+    margin-top: 22px;
+    padding: 16px 16px 12px;
+    font-size: 13.5px;
+  }
+
+  .photos {
+    margin-top: 18px;
+  }
+
+  .prints {
+    max-width: none;
+    margin: 10px 0 12px;
+  }
+
+  .print img {
+    width: 48px;
+    height: 60px;
+  }
+
+  .shelf {
+    padding-bottom: 16px;
+  }
+
+  .volume {
+    min-height: calc(var(--thick, 44px) - 9px);
+  }
+}
+
+@media (max-width: 1100px) {
   :root {
-    --machine: 252px;
+    --wide: min(118vw, 700px);
+    --paper: calc(964 * 1.24 * var(--u));
+    /* From the top of the page to the front of the desk. */
+    --scene: calc(76px + var(--paper) + 960 * var(--u));
+    background: #2a170c url('/materiais/madeira.webp') 22% var(--scene) / auto calc(var(--scene) * 0.6376);
+  }
+
+  .room,
+  .busy .room {
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--scene);
+    background-position: 22% 0;
+    background-size: auto 100%;
+    translate: none;
   }
 
   #app {
     display: flex;
     flex-direction: column;
     height: auto;
-    overflow: visible;
-    padding-bottom: 24px;
+    overflow: clip;
+    padding-bottom: 26px;
   }
 
   header {
@@ -496,84 +767,127 @@ footer button {
   }
 
   h1 {
-    margin-top: 18px;
     order: -5;
+    display: block;
+    margin-top: 16px;
   }
 
-  header p {
-    order: -4;
-    margin-top: 6px;
-    max-width: none;
-    font-size: 15px;
+  h1 .tape {
+    font-size: clamp(13px, 4.2vw, 24px);
+  }
+
+  h1 .tape + .tape {
+    margin: 0 0 0 2px;
+  }
+
+  .typewriter,
+  .typewriter.typing {
+    --crop: 0;
+    order: -3;
+    align-self: center;
+    flex: none;
+    width: var(--wide);
+    height: auto;
+    margin-top: calc(24px + var(--paper) - 194 * var(--u));
+    /* The roller, not the machine, is in the middle. */
+    translate: calc(-48 * var(--u)) 0;
+    transition: none;
+  }
+
+  .typewriter .machine {
+    position: relative;
+    display: block;
   }
 
   .slot {
-    order: -3;
-    height: calc(100dvh - var(--machine) - 150px);
-    min-height: 330px;
-    margin: 14px 22px 0;
-    align-items: flex-end;
+    top: calc(194 * var(--u) - var(--paper));
+    bottom: auto;
+    height: var(--paper);
   }
 
-  .machine {
-    order: -2;
-    grid-template-columns: 82px 1fr 82px;
-    margin: 0 22px;
-    padding: 34px 8px 0;
-    gap: 0 6px;
-    height: auto;
-    min-height: var(--machine);
-    border-radius: 22px;
+  .typewriter .keys {
+    position: relative;
+    top: auto;
+    right: auto;
+    flex-wrap: wrap;
+    gap: 10px 8px;
+    width: calc(100vw - 2 * var(--side));
+    left: calc(48 * var(--u));
+    margin: 16px auto 0;
+  }
+
+  .keys .tape {
+    height: 44px;
+    padding: 0 1em;
+    font-size: 12px;
+  }
+
+  .spool input {
+    inset: -10px 0;
+    height: calc(100% + 20px);
   }
 
   .status {
-    font-size: 14px;
+    left: calc(175 * var(--u));
+    right: calc(165 * var(--u));
+    height: calc(170 * var(--u));
   }
 
-  .spool i {
-    width: 52px;
-    height: 52px;
-  }
-
-  .keys {
-    flex-wrap: wrap;
-    gap: 9px 7px;
-    padding: 8px 4px 20px;
-  }
-
-  .keys button {
-    padding: 0 12px;
+  .card {
+    order: -2;
+    align-self: center;
+    max-width: 440px;
+    margin: 40px 0 0;
   }
 
   .photos {
-    margin-top: 28px;
+    margin-top: 36px;
+  }
+
+  .prints {
+    max-width: none;
   }
 
   .shelf {
     align-self: stretch;
-    margin-top: 32px;
-    padding: 0 0 0 26px;
+    width: min(100%, 520px);
+    margin-top: 36px;
+    padding: 0 0 0 34px;
   }
 
   .shelf h2 {
-    margin-left: -26px;
+    margin-left: -30px;
+  }
+
+  .shelf::before {
+    inset: 40% -10px -14px 40px;
+    height: auto;
   }
 
   footer {
     position: static;
     max-width: none;
-    margin-top: 30px;
+    margin-top: 44px;
   }
 
   .loupe {
-    width: 200px;
-    height: 200px;
+    width: 210px;
+    height: 210px;
+    padding: 9px;
+  }
+
+  .loupe::after {
+    inset: 9px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .room,
   .print,
+  .print svg,
+  .typewriter,
+  .spool i,
   .volume {
-    transition: none;
+    transition: none !important;
   }
 }
