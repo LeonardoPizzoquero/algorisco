@@ -2,17 +2,19 @@ import '@fontsource-variable/gabarito';
 import './style.css';
 import { ANIMALS, type Animal } from './animals.ts';
 import { Cutter } from './cutter.ts';
-import { PIECE_MM, save, toStl, toSvg } from './files.ts';
+import { save } from '../shared/save.ts';
+import { PIECE_MM, toStl, toSvg } from './files.ts';
 import { WoodenFloor } from './floor/floor.ts';
 import { readCopies, woodOf, type Layout } from './floor/layout.ts';
 import { WOODS, type Wood, type WoodId } from './floor/wood.ts';
-import { chosenLanguage, fill, rememberLanguage, WOOD_NAMES, WORDS } from './i18n.ts';
+import { chosenLanguage, fill, rememberLanguage } from '../shared/language.ts';
+import { WOOD_NAMES, WORDS } from './i18n.ts';
 import first from './first.json';
 import { Paper } from './paper.ts';
 import { readPicture } from './picture.ts';
 import { Ranking } from './ranking.ts';
 import { Ruler } from './ruler.ts';
-import { countVisits } from '../visits.ts';
+import { countVisits } from '../shared/visits.ts';
 import type { Drawing } from './worker.ts';
 
 const SETS: Wood<WoodId>[][] = [

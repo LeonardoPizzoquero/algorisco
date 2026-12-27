@@ -1,5 +1,5 @@
 import data from './animals.json';
-import type { Language } from './i18n.ts';
+import type { Language } from '../shared/language.ts';
 import type { Drawing } from './worker.ts';
 
 export interface Animal extends Drawing {

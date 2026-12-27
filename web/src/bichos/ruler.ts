@@ -1,5 +1,6 @@
 import { ANIMALS, boundsOf, pathOf, type Animal } from './animals.ts';
-import type { Language, Words } from './i18n.ts';
+import type { Language } from '../shared/language.ts';
+import type { Words } from './i18n.ts';
 
 const HOLE = 74;
 const GAP = 34;

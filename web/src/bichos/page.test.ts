@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ANIMALS, boundsOf } from './animals.ts';
-import { fill, WOOD_NAMES, WORDS } from './i18n.ts';
+import { fill } from '../shared/language.ts';
+import { WOOD_NAMES, WORDS } from './i18n.ts';
 import { subject } from './picture.ts';
 
 describe('words', () => {
