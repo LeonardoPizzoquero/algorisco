@@ -32,7 +32,7 @@ fn main() {
                 while let Some(file) = files.get(next.fetch_add(1, Ordering::SeqCst)) {
                     let text = fs::read_to_string(file).unwrap();
                     let numbers: Vec<f64> = text.split_whitespace().map(|n| n.parse().unwrap()).collect();
-                    let outline: Vec<Point> = numbers.chunks_exact(2).map(|p| point(p[0], p[1])).collect();
+                    let outline: Vec<Point> = numbers.as_chunks::<2>().0.iter().map(|p| point(p[0], p[1])).collect();
                     let mut line = name(file);
                     let best = Goal::new(&outline).and_then(|goal| {
                         KINDS

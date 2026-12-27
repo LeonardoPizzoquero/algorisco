@@ -13,7 +13,7 @@ fn main() {
         let text = std::fs::read_to_string(format!("{folder}/{name}.txt")).unwrap();
         let numbers: Vec<f64> = text.split_whitespace().map(|n| n.parse().unwrap()).collect();
         let side = if mirrored { -1.0 } else { 1.0 };
-        let outline: Vec<Point> = numbers.chunks_exact(2).map(|p| point(side * p[0], p[1])).collect();
+        let outline: Vec<Point> = numbers.as_chunks::<2>().0.iter().map(|p| point(side * p[0], p[1])).collect();
         Goal::new(&outline).unwrap()
     };
     std::thread::scope(|scope| {

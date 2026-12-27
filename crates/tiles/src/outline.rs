@@ -155,7 +155,7 @@ fn fill(outline: &[Point], reach: f64) -> Vec<bool> {
             }
         }
         hits.sort_by(f64::total_cmp);
-        for pair in hits.chunks_exact(2) {
+        for pair in hits.as_chunks::<2>().0 {
             let column = |x: f64| (((x + reach) / size - 0.5).ceil().max(0.0) as usize).min(GRID);
             for cell in &mut cells[row * GRID + column(pair[0])..row * GRID + column(pair[1])] {
                 *cell = true;

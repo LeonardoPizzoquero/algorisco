@@ -9,7 +9,7 @@ use wasm_bindgen::prelude::*;
 const FINE: usize = 3;
 
 fn read(numbers: &[f32]) -> Vec<Point> {
-    numbers.chunks_exact(2).map(|p| point(p[0].into(), p[1].into())).collect()
+    numbers.as_chunks::<2>().0.iter().map(|p| point(p[0].into(), p[1].into())).collect()
 }
 
 fn write(points: &[Point]) -> Vec<f32> {
@@ -81,7 +81,9 @@ impl Shape {
     pub fn from_points(points: &[f32], eyes: &[f32], reach: f64) -> Option<Shape> {
         let goal = Goal::new(&read(points))?;
         let eyes = eyes
-            .chunks_exact(3)
+            .as_chunks::<3>()
+            .0
+            .iter()
             .map(|eye| (goal.locate(point(eye[0].into(), eye[1].into())), goal.growth() * f64::from(eye[2])))
             .collect();
         Some(Shape { goal, eyes, reach })
