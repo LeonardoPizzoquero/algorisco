@@ -250,7 +250,7 @@ function describe() {
     one<HTMLButtonElement>(`[data-do="${name}"]`).disabled = typing || !paper;
   }
   one<HTMLElement>('[data-do="ribbon"]').innerHTML =
-    `${words.ribbon} ${words.ribbons[ribbon]}<i style="background:${RIBBONS[ribbon]}"></i>`;
+    `${fill(words.ribbon, { colour: words.ribbons[ribbon] })}<i style="background:${RIBBONS[ribbon]}"></i>`;
   for (const dial of [columns, ink]) {
     const turn = (dial.valueAsNumber - Number(dial.min)) / (Number(dial.max) - Number(dial.min));
     dial.parentElement!.style.setProperty('--turn', `${turn * 270 - 135}deg`);
