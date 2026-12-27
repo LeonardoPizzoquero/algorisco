@@ -13,6 +13,7 @@ crate-type = ["cdylib"]
 
 [dependencies]
 silhouette-tiles = { path = "../../crates/tiles" }
+word-typist = { path = "../../crates/typist" }
 # The version of the wasm-bindgen tool in web/scripts/build-wasm.sh must be the same.
 wasm-bindgen = "=0.2.131"
 

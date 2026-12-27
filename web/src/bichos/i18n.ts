@@ -1,3 +1,4 @@
+import type { Language } from '../shared/language.ts';
 import type { WoodId } from './floor/wood.ts';
 
 const pt = {
@@ -93,8 +94,6 @@ const en: Words = {
 };
 
 export const WORDS = { pt, en };
-export type Language = keyof typeof WORDS;
-
 export const WOOD_NAMES: Record<Language, Record<WoodId, string>> = {
   pt: {
     ivorywood: 'pau-marfim',
@@ -117,19 +116,3 @@ export const WOOD_NAMES: Record<Language, Record<WoodId, string>> = {
     peroba: 'peroba rosa',
   },
 };
-
-/** Puts values where the words have {names}. */
-export function fill(words: string, values: Record<string, string | number>): string {
-  return words.replace(/\{(\w+)\}/g, (whole, name: string) => String(values[name] ?? whole));
-}
-
-const KEY = 'language';
-
-export function chosenLanguage(): Language {
-  const asked = new URLSearchParams(location.search).get('lang') ?? localStorage.getItem(KEY) ?? navigator.language;
-  return asked.toLowerCase().startsWith('pt') ? 'pt' : 'en';
-}
-
-export function rememberLanguage(language: Language) {
-  localStorage.setItem(KEY, language);
-}

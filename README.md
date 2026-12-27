@@ -44,9 +44,35 @@ edges, and each edge of one is an edge of the other walked backwards.
 - Uploaded pictures need a single subject on a plain or clear background.
 - The files for cutting and printing were checked as geometry, not on a machine.
 
-## The library
+## Typewritten portrait
 
-`crates/tiles` is a Rust library without dependencies:
+![Machado de Assis, typed with words of his novel Dom Casmurro](docs/machado.webp)
+
+Upload a photo, choose a book, and a typewriter copies the photo with words that are in that book. Words are not cut: every line can
+be read. There are seven books in the public domain, a place to paste any text, and a mode of loose letters, the classic ASCII art.
+The result can be saved as a picture or as text.
+
+### How it works
+
+1. Each letter of the machine is drawn and blurred with one, two and three strikes. More strikes make it darker, as typists did.
+2. Every cell of the sheet is compared with every letter, by shape and by tone.
+3. For each line, dynamic programming over the tree of all words finds the words and spaces that together differ least from that
+   strip of the photo. A word that was already used costs a little more.
+4. The ink that a line lacks is owed to the next one, so light greys become a word here and there.
+
+Related work: [typewriter art with overlapping letters](https://graphicsinterface.org/wp-content/uploads/gi2021-13.pdf) (2021) and
+[ASCII art from fixed texts](https://mk.bcgsc.ca/asciiart) by Martin Krzywinski. I did not find another tool that picks whole words
+by their shape.
+
+### Limits
+
+- Faces need contrast and a close crop. A small face in a large scene gets lost.
+- The same long words come back in dark areas, because few words are that long.
+- The words fit the picture, not each other: the lines make no sense.
+
+## The libraries
+
+`crates/tiles` and `crates/typist` are Rust libraries without dependencies:
 
 ```rust
 use silhouette_tiles::{Goal, KINDS, NORMAL, plane, tiles};
@@ -59,9 +85,13 @@ let copies = plane::patch(&best.unwrap(), 6.0); // how to move the tile to cover
 ## Development
 
 [`AGENTS.md`](AGENTS.md) has the checks and the layout. Each tool of the site has its own
-[design notes](web/src/bichos/DESIGN.md).
+design notes: [animals](web/src/bichos/DESIGN.md), [portrait](web/src/retrato/DESIGN.md).
 
 ## Credits
 
 The silhouettes come from [PhyloPic](https://www.phylopic.org), and only those in the public domain are used. The page names the
-author of each one when it is known. MIT license for the code.
+author of each one when it is known. The words come from books of [Project Gutenberg](https://www.gutenberg.org), and the photos from
+[Wikimedia Commons](https://commons.wikimedia.org): [Machado de Assis](https://commons.wikimedia.org/wiki/File:Machado_de_Assis_by_Marc_Ferrez.jpg)
+by Marc Ferrez, [Chiquinha Gonzaga](https://commons.wikimedia.org/wiki/File:Chiquinha_Gonzaga_portrait_1877.jpg),
+[Santos Dumont](https://commons.wikimedia.org/wiki/File:Alberto_Santos-Dumont-portrait_(restored).jpg) and the Mona Lisa, all in the
+public domain. MIT license for the code.

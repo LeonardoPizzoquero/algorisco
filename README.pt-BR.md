@@ -42,6 +42,32 @@ quatro bordas, e cada borda de um é uma borda do outro percorrida ao contrário
 - A imagem enviada precisa ter um objeto só, em fundo liso ou transparente.
 - Os arquivos para corte e impressão foram conferidos como geometria, não em uma máquina.
 
+## Retrato datilografado
+
+![Machado de Assis, datilografado com palavras de Dom Casmurro](docs/machado.webp)
+
+Envie uma foto, escolha um livro, e uma máquina de escrever copia a foto com palavras que estão naquele livro. As palavras não são
+cortadas: dá para ler cada linha. São sete livros em domínio público, um espaço para colar qualquer texto e um modo de letras soltas,
+o ASCII clássico. O resultado pode ser salvo como imagem ou como texto.
+
+### Como funciona
+
+1. Cada letra da máquina é desenhada e desfocada com uma, duas e três batidas. Mais batidas escurecem, como faziam os datilógrafos.
+2. Cada espaço da folha é comparado com cada letra, pela forma e pelo tom.
+3. Em cada linha, programação dinâmica sobre a árvore de todas as palavras acha as palavras e os espaços que, juntos, menos diferem
+   daquela faixa da foto. Uma palavra já usada custa um pouco mais.
+4. A tinta que falta em uma linha fica devendo para a próxima, e os cinzas claros viram uma palavra aqui e outra ali.
+
+Trabalhos próximos: [arte de máquina de escrever com letras sobrepostas](https://graphicsinterface.org/wp-content/uploads/gi2021-13.pdf)
+(2021) e [ASCII com textos fixos](https://mk.bcgsc.ca/asciiart), de Martin Krzywinski. Não encontrei outra ferramenta que escolha
+palavras inteiras pela forma.
+
+### Limites
+
+- O rosto precisa de contraste e de um recorte próximo. Um rosto pequeno em uma cena grande se perde.
+- As mesmas palavras longas voltam nas áreas escuras, porque há poucas palavras longas.
+- As palavras combinam com a imagem, e não entre si: as linhas não fazem sentido.
+
 ## Desenvolvimento
 
 O [`AGENTS.md`](AGENTS.md) tem as checagens e a organização do código.
@@ -49,4 +75,5 @@ O [`AGENTS.md`](AGENTS.md) tem as checagens e a organização do código.
 ## Créditos
 
 As silhuetas vêm do [PhyloPic](https://www.phylopic.org), e só entram as de domínio público. A página mostra o autor de cada uma
-quando ele é conhecido. Código com licença MIT.
+quando ele é conhecido. As palavras vêm de livros do [Projeto Gutenberg](https://www.gutenberg.org), e as fotos, do
+[Wikimedia Commons](https://commons.wikimedia.org), todas em domínio público. Código com licença MIT.

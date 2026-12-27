@@ -1,5 +1,6 @@
 import { ANIMALS, boundsOf, pathOf, shapeOf, type Animal } from './animals.ts';
-import { fill, type Language, type Words } from './i18n.ts';
+import { fill, type Language } from '../shared/language.ts';
+import type { Words } from './i18n.ts';
 import data from './ranking.json';
 
 /** The silhouettes that lost the least on their way to a tile, best first. */

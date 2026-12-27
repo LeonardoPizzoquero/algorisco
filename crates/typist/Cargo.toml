@@ -1,0 +1,11 @@
+[package]
+name = "word-typist"
+description = "Types a picture with real words: each line picks the words whose letters look like that strip of the picture"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[lints]
+workspace = true

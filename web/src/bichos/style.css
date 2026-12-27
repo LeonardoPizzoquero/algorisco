@@ -77,6 +77,13 @@ button {
   mask: radial-gradient(circle 9px at calc(100% - 26px) 26px, transparent 8.5px, #000 9px);
 }
 
+.home {
+  display: inline-block;
+  margin-bottom: 6px;
+  color: #bfe9d7;
+  text-underline-offset: 3px;
+}
+
 .intro h1 {
   margin: 0 34px 0 0;
   font-size: 31px;

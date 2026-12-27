@@ -27,8 +27,11 @@ On Windows, set `CARGO_TARGET_DIR` to a short path if the linker cannot open a f
 | `crates/tiles/src/pair.rs` | two shapes that cover the plane together |
 | `crates/tiles/src/plane.rs`, `paint.rs`, `smooth.rs` | where the copies go, their colours, round outlines |
 | `crates/tiles/examples/` | `rank` and `pair_list`: the lists of the best tiles and pairs |
-| `web/wasm/` | what the browser can call |
+| `crates/typist/src/` | `face.rs` the letters, `book.rs` the tree of words, `lib.rs` the choice of the words of a line |
+| `web/wasm/` | what the browser can call, one module for each tool |
 | `web/src/bichos/` | the page of the animals ([design](web/src/bichos/DESIGN.md)); `floor/` is the 3D scene |
+| `web/src/retrato/` | the page of the portraits ([design](web/src/retrato/DESIGN.md)); words and photos are in `web/public/retrato` |
+| `web/src/home/`, `web/src/shared/` | the home page, and what all pages use |
 | `web/src/bichos/*.json` | the silhouettes, the ranking, and the floor that the page opens with (`npm run first`) |
 
 ## Conventions
@@ -36,9 +39,10 @@ On Windows, set `CARGO_TARGET_DIR` to a short path if the linker cannot open a f
 - **The copies cover the plane once and only once.** A change to the engine keeps `tests/cover.rs` green for every kind and for pairs.
 - **Both sides of an edge get the same treatment.** Anything that changes an outline after the fit must keep matching edges equal, or
   gaps appear.
+- **The machine writes only words of the book.** `tests/typing.rs` reads every line back.
 - **Every tool has its own look**, taken from the material it imitates. No generic cards, no gradients as decoration.
 - **Texts are short facts** for people without a technical background. Portuguese and English carry the same words.
-- **Silhouettes must be in the public domain**, with the author named when known.
+- **Silhouettes, books and photos must be in the public domain**, with the author named when known.
 - English in code and documentation; `README.pt-BR.md` mirrors `README.md`. Conventional Commits.
 
 ## Definition of done
