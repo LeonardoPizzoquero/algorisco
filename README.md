@@ -94,4 +94,4 @@ author of each one when it is known. The words come from books of [Project Guten
 [Wikimedia Commons](https://commons.wikimedia.org): [Machado de Assis](https://commons.wikimedia.org/wiki/File:Machado_de_Assis_by_Marc_Ferrez.jpg)
 by Marc Ferrez, [Chiquinha Gonzaga](https://commons.wikimedia.org/wiki/File:Chiquinha_Gonzaga_portrait_1877.jpg),
 [Santos Dumont](https://commons.wikimedia.org/wiki/File:Alberto_Santos-Dumont-portrait_(restored).jpg) and the Mona Lisa, all in the
-public domain. MIT license for the code.
+public domain. The typewriter, the desk and the bench of the pages are pictures made with an image model. MIT license for the code.

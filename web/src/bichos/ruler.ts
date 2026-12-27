@@ -15,6 +15,21 @@ function svg(name: string, attributes: Record<string, string | number>): SVGElem
   return element;
 }
 
+/** Light through the plastic, and the blur of the shadow that its edges leave on the floor. */
+const LIGHT = `
+  <linearGradient id="plastic" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#1fb167" stop-opacity="0.86" />
+    <stop offset="0.12" stop-color="#0b7a45" stop-opacity="0.83" />
+    <stop offset="0.7" stop-color="#075c36" stop-opacity="0.87" />
+    <stop offset="1" stop-color="#054a2c" stop-opacity="0.93" />
+  </linearGradient>
+  <pattern id="scratches" width="560" height="560" patternUnits="userSpaceOnUse">
+    <image href="/materiais/riscos.webp" width="560" height="560" />
+  </pattern>
+  <filter id="soft" filterUnits="userSpaceOnUse" x="0" y="-10" width="100%" height="${HIGH + 20}">
+    <feGaussianBlur stdDeviation="2.6" />
+  </filter>`;
+
 /** A drawing template made of clear plastic: the animals are holes that show the floor. */
 export class Ruler {
   readonly element = document.createElement('nav');
@@ -67,8 +82,19 @@ export class Ruler {
     });
     const wide = Math.ceil(x);
     const sheet = svg('svg', { width: wide, height: HIGH, viewBox: `0 0 ${wide} ${HIGH}`, 'aria-hidden': 'true' });
-    const outline = `M0 0H${wide}V${HIGH}H0Z`;
-    sheet.append(svg('path', { class: 'plastic', d: outline + holes.map((hole) => hole.path).join('') }));
+    const defs = svg('defs', {});
+    defs.innerHTML = LIGHT;
+    const edges = holes.map((hole) => hole.path).join('');
+    const plate = `M0 0H${wide}V${HIGH}H0Z${edges}`;
+    // The light comes from the upper left, so that the shadow of an edge falls inside the hole.
+    sheet.append(
+      defs,
+      svg('path', { class: 'cast', d: plate, transform: 'translate(5 8)', filter: 'url(#soft)' }),
+      svg('path', { class: 'plastic', d: plate }),
+      svg('path', { class: 'scratches', d: plate }),
+      svg('path', { class: 'glint', d: `M0 1H${wide}` }),
+      svg('path', { class: 'depth', d: edges, transform: 'translate(1.1 1.5)' }),
+    );
     let ticks = '';
     for (let i = 0; i * TICK < wide; i++) ticks += `M${i * TICK + 0.5} 0v${i % 10 === 0 ? 15 : i % 5 === 0 ? 11 : 6}`;
     sheet.append(svg('path', { class: 'ticks', d: ticks }));

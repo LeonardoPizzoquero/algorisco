@@ -1,5 +1,6 @@
 import '@fontsource-variable/gabarito';
 import '@fontsource/m-plus-rounded-1c/latin-800.css';
+import '../shared/tape.css';
 import './style.css';
 import { chosenLanguage, rememberLanguage } from '../shared/language.ts';
 import { countVisits } from '../shared/visits.ts';
