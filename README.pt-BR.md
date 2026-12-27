@@ -68,6 +68,38 @@ palavras inteiras pela forma.
 - As mesmas palavras longas voltam nas áreas escuras, porque há poucas palavras longas.
 - As palavras combinam com a imagem, e não entre si: as linhas não fazem sentido.
 
+## Engenhoca
+
+![Gangorra, xilofone, carrinho e dominós em uma parede amarela](docs/contraption.jpg)
+
+Escreva um recado, junte uma foto e mande o link. Quem abrir solta uma bolinha, e uma reação em cadeia termina com milhares de
+bolinhas que formam a foto. O programa inventa uma máquina nova a cada vez.
+
+| | Resultado |
+|---|---|
+| Peças | oito em cada máquina, em qualquer ordem: régua, dominós, gangorra, pregos, xilofone, cata-vento, carrinho e pêndulo |
+| Tempo para inventar uma máquina | de 0,1 a 0,6 s em um computador de mesa de 2020 |
+| Bolinhas | cerca de 5.400 |
+| A foto no link | uma miniatura de 72 × 90 pontos, com até 2,4 kB |
+
+### Como funciona
+
+1. Uma peça com medidas sorteadas entra onde a bolinha chega, e a máquina inteira é simulada com o [Rapier](https://rapier.rs). Se a
+   bolinha para ou sai da parede, outra peça é testada. Quando nada serve, a última peça sai.
+2. A bolinha desce ao lado de um tanque e cai em uma alavanca. A máquina só é aceita se a alavanca girar.
+3. As bolinhas são discos que se empurram, com um simulador próprio. Elas caem uma vez sem cor. Depois, cada uma recebe a cor da
+   imagem no lugar em que parou, e o filme é mostrado desde o começo.
+4. O recado, a foto e a máquina ficam na parte do link depois do `#`, que os navegadores não enviam a servidores.
+
+Trabalhos próximos: [um gerador de máquinas de Rube Goldberg](https://repository.falmouth.ac.uk/2749/1/RubeGoldberg_ICIDS17.pdf)
+(2017) e muitos sites para montar uma à mão. Não encontrei outro que invente a máquina e entregue um recado com ela.
+
+### Limites
+
+- Palavras compridas têm poucas bolinhas por letra. Recados curtos ficam mais fáceis de ler.
+- Detalhes da foto menores que uma bolinha se perdem. O rosto deve ocupar a foto.
+- Quem tem o link vê o recado e a foto.
+
 ## Desenvolvimento
 
 O [`AGENTS.md`](AGENTS.md) tem as checagens e a organização do código.

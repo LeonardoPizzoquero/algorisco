@@ -1,0 +1,325 @@
+:root {
+  --wall: #f3b61f;
+  --ink: #2b1807;
+  --kraft: #cfa36c;
+  --red: #c9271b;
+  --blue: #1b62a3;
+  --cream: #fbf3df;
+  --side: clamp(12px, 1.8vw, 28px);
+  font-family: 'Cabin Variable', sans-serif;
+  font-size: 17px;
+  line-height: 1.35;
+  color: var(--ink);
+  background: var(--wall);
+  -webkit-tap-highlight-color: transparent;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#app[data-flat]::before {
+  content: attr(data-flat);
+  position: fixed;
+  inset: 45% 10% auto 420px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+h1,
+p {
+  margin: 0;
+}
+
+/* A tag of brown card, as on a parcel, hung from a nail. */
+.tag {
+  position: fixed;
+  top: 34px;
+  left: calc(var(--side) + 6px);
+  width: 340px;
+  max-height: calc(100dvh - 54px);
+  overflow: auto;
+  scrollbar-width: none;
+  padding: 74px 26px 18px;
+  background: url('/materiais/papel.webp'), linear-gradient(110deg, #dcb37c, var(--kraft) 60%, #bf9159);
+  clip-path: polygon(62px 0, calc(100% - 62px) 0, 100% 62px, 100% 100%, 0 100%, 0 62px);
+}
+
+/* The ring around the hole, and the nail in it. */
+.tag::before {
+  content: '';
+  position: absolute;
+  top: 16px;
+  left: calc(50% - 21px);
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #fff2c9 0 5px,
+    #c08a2c 5px 8px,
+    #4a2c06 8px 9px,
+    #7a4f10 9px 12px,
+    var(--red) 12px 19px,
+    #8e160d 19px 20px,
+    transparent 21px
+  );
+}
+
+.home {
+  color: inherit;
+  font-size: 15px;
+  text-underline-offset: 3px;
+}
+
+h1 {
+  font:
+    400 37px/1.05 'Bowlby One',
+    sans-serif;
+  letter-spacing: -0.01em;
+  color: var(--red);
+}
+
+.tag p {
+  margin-top: 9px;
+}
+
+.tag label {
+  display: block;
+  margin-top: 16px;
+  font-weight: 700;
+}
+
+.tag textarea {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  padding: 9px 11px;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: var(--cream);
+  color: inherit;
+  font: inherit;
+  font-size: 18px;
+  resize: none;
+}
+
+.photo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.photo img {
+  width: 44px;
+  height: 55px;
+  object-fit: cover;
+  border: 3px solid #fff;
+  box-shadow: 0 1px 3px rgb(43 24 7 / 0.6);
+  rotate: -3deg;
+}
+
+.photo button,
+footer button,
+footer a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.photo button:first-of-type {
+  font-weight: 700;
+}
+
+.tag .note {
+  min-height: 1.3em;
+  font-size: 14px;
+}
+
+.blocks {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 12px 10px;
+  margin-top: 10px;
+}
+
+.blocks [type='submit'] {
+  grid-column: 1 / -1;
+}
+
+/* A wooden toy block, painted: the lower edge is its side. */
+.block {
+  --paint: var(--cream);
+  --edge: #c9b68d;
+  min-height: 46px;
+  padding: 9px 16px 10px;
+  border-radius: 7px;
+  background: var(--paint);
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.4),
+    0 5px 0 var(--edge),
+    0 8px 9px rgb(70 35 0 / 0.4);
+  white-space: nowrap;
+}
+
+.block.red {
+  --paint: var(--red);
+  --edge: #7f130b;
+  color: #fff;
+}
+
+.block.blue {
+  --paint: var(--blue);
+  --edge: #0e3a66;
+  color: #fff;
+}
+
+.block:hover {
+  filter: brightness(1.07);
+}
+
+.block:active {
+  translate: 0 4px;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.4),
+    0 1px 0 var(--edge),
+    0 2px 3px rgb(70 35 0 / 0.5);
+}
+
+.block[aria-pressed='false'] {
+  color: #8a7656;
+  text-decoration: line-through;
+}
+
+footer {
+  display: flex;
+  gap: 18px;
+  margin-top: 22px;
+  font-size: 14px;
+}
+
+.card,
+nav {
+  position: fixed;
+  left: 50%;
+  bottom: calc(26px + env(safe-area-inset-bottom));
+  translate: -50% 0;
+  display: flex;
+  gap: 12px;
+}
+
+.card {
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: min(400px, calc(100vw - 32px));
+  padding: 22px 24px 28px;
+  background: url('/materiais/papel.webp'), linear-gradient(110deg, #dcb37c, var(--kraft) 60%, #bf9159);
+  box-shadow: 0 12px 24px rgb(70 35 0 / 0.45);
+  text-align: center;
+  font-size: 20px;
+}
+
+.card .block {
+  min-height: 58px;
+  padding: 12px 28px;
+  font:
+    400 21px/1.1 'Bowlby One',
+    sans-serif;
+}
+
+#app:not([data-mode='make']) .tag,
+#app:not([data-mode='gift']) .card,
+#app:not([data-mode='run']) .run,
+#app:not([data-mode='end']) .end {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .tag {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-height: 62dvh;
+    padding: 16px 20px calc(16px + env(safe-area-inset-bottom));
+    clip-path: none;
+    box-shadow: 0 -8px 22px rgb(70 35 0 / 0.45);
+  }
+
+  .tag::before {
+    display: none;
+  }
+
+  .tag h1 {
+    font-size: 27px;
+  }
+
+  .tag p {
+    margin-top: 4px;
+    font-size: 15px;
+  }
+
+  .tag label {
+    margin-top: 8px;
+  }
+
+  .tag textarea {
+    margin-top: 3px;
+  }
+
+  .photo {
+    margin-top: 8px;
+  }
+
+  .tag .note:empty {
+    display: none;
+  }
+
+  .home {
+    position: absolute;
+    right: 20px;
+    top: 20px;
+  }
+
+  footer {
+    margin-top: 16px;
+  }
+
+  .run .block {
+    padding-inline: 12px;
+    font-size: 15px;
+  }
+}

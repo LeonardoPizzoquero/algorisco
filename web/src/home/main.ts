@@ -12,6 +12,8 @@ const pt = {
   animalsNote: 'Uma silhueta vira peça e cobre o piso sem deixar buraco.',
   portrait: 'Retrato datilografado',
   portraitNote: 'Uma foto escrita só com as palavras de um livro.',
+  contraption: 'Engenhoca',
+  contraptionNote: 'Mande um recado por uma máquina maluca, com a sua foto no final.',
   code: 'Código aberto',
   language: 'English',
 };
@@ -24,6 +26,8 @@ const WORDS = {
     animalsNote: 'A silhouette becomes a piece and covers the floor without a gap.',
     portrait: 'Typewritten portrait',
     portraitNote: 'A photo written only with the words of a book.',
+    contraption: 'Contraption',
+    contraptionNote: 'Send a message through a crazy machine, with your photo at the end.',
     code: 'Source code',
     language: 'Português',
   } satisfies typeof pt,
