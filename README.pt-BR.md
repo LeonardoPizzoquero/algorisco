@@ -18,6 +18,7 @@ resultado pode ser salvo como imagem, como SVG para corte a laser e como STL par
 | Tipos de encaixe | os nove gerais de Heesch e Kienzle |
 | 54 bichos da página | todos viraram peça, com semelhança de 65% (ema) a 96% (foca) |
 | Melhor par entre eles | gato e pombo, 91% cada um |
+| Todas as 7.790 silhuetas de domínio público do PhyloPic | 7.455 viraram peça, metade delas com 85% ou mais, em uma busca mais rápida |
 | Tempo | um ou dois segundos por bicho, em um computador de mesa de 2020 |
 
 _Semelhança_ é a área que a peça e a silhueta têm em comum, dividida pela área que as duas cobrem juntas.

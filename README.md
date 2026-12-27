@@ -21,6 +21,7 @@ the other. The result can be saved as a picture, as an SVG for laser cutting and
 | Kinds of tiling | the nine general ones of Heesch and Kienzle |
 | 54 animals of the page | all of them became tiles, with a likeness from 65% (rhea) to 96% (seal) |
 | Best pair among them | cat and pigeon, 91% each |
+| All 7,790 silhouettes of PhyloPic in the public domain | 7,455 became tiles, half of them with 85% or more, in a faster search |
 | Time | one or two seconds for an animal, on a desktop computer from 2020 |
 
 _Likeness_ is the area that the tile and the silhouette share, over the area that they cover together.
