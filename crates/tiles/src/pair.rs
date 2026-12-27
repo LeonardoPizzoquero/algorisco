@@ -307,6 +307,9 @@ fn joined(pair: &Pair) -> Pair {
     Pair { second, place: (pair.place.0, pair.place.1 + shift), ..pair.clone() }
 }
 
+/// How many times more cuts are tried when none of the first ones works.
+const MORE_CUTS: usize = 12;
+
 /// How hard to look for a pair.
 #[derive(Clone, Copy, Debug)]
 pub struct PairEffort {
@@ -327,13 +330,17 @@ pub const PAIR: PairEffort = PairEffort { points: 40, cuts: 24, rounds: 15, clim
 
 /// The best way to cover the plane with both goals. Mirror a goal before the call to try that too.
 pub fn pair(first: &Goal, second: &Goal, effort: PairEffort) -> Option<Pair> {
-    let count = effort.points;
-    let cuts = best_cuts(&even(&first.points, count, 0.0), &even(&second.points, count, 0.0), effort.cuts);
-    let count = 2 * count;
+    let half = effort.points;
+    let count = 2 * half;
     let places: Vec<usize> = (0..count).map(|i| i * first.points.len() / count).collect();
     let goals = [first, second];
-    let fine: Vec<Pair> =
-        cuts.iter().filter_map(|(_, cut)| fit(goals, [&places, &places], &cut.finer(2), effort.rounds)).collect();
+    let cuts = best_cuts(&even(&first.points, half, 0.0), &even(&second.points, half, 0.0), effort.cuts * MORE_CUTS);
+    let mut bent = cuts.iter().map(|(_, cut)| fit(goals, [&places, &places], &cut.finer(2), effort.rounds));
+    let mut fine: Vec<Pair> = bent.by_ref().take(effort.cuts).flatten().collect();
+    if fine.is_empty() {
+        // Every good cut made a shape cross itself, so the first one that does not will do.
+        fine.extend(bent.flatten().next());
+    }
     let mut found = fine;
     found.sort_by(|a, b| b.worst().total_cmp(&a.worst()));
     for pair in found.iter_mut().take(effort.climbs) {

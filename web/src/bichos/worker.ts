@@ -1,5 +1,5 @@
-import init, { kindCount, Shape, traceOutline, type Floor } from '../wasm/algorisco_web.js';
-import { readCopies, type Layout } from './floor/layout.ts';
+import init, { Shape, traceOutline, type Floor } from '../wasm/algorisco_web.js';
+import { likeness, readCopies, type Layout } from './floor/layout.ts';
 
 /** A silhouette: x and y of each point, and x, y and size of each eye. */
 export interface Drawing {
@@ -11,9 +11,11 @@ export interface Drawing {
 
 export interface Job {
   id: number;
-  /** One or two silhouettes, to cover the floor with. */
+  /** One or two silhouettes to cover the floor with. */
   shapes: Drawing[];
   reach: number;
+  /** What to try: kinds of tiling for one shape, or 0 and 1 (mirrored) for two. */
+  tries: number[];
 }
 
 /** Every floor better than the ones before, and `done` with the last message of a job. */
@@ -37,8 +39,6 @@ function read(floor: Floor): Layout {
   return layout;
 }
 
-const worst = (layout: Layout) => Math.min(...layout.pieces.map((piece) => piece.likeness));
-
 function traced(drawing: Drawing): Drawing {
   const { picture } = drawing;
   return picture ? { ...drawing, points: traceOutline(picture.cells, picture.wide) ?? new Float32Array() } : drawing;
@@ -52,21 +52,20 @@ function mirror({ points, eyes }: Drawing): Drawing {
 }
 
 /** The floors to try, one after the other. */
-function* tries({ shapes: drawings, reach }: Job): Generator<Floor | undefined> {
-  const shapes = drawings.map(traced);
-  const first = Shape.from(shapes[0].points, shapes[0].eyes, reach);
-  if (!first) return;
-  if (shapes.length === 1) {
-    // The kinds that win most often come first.
-    for (const kind of [3, 4, 5, 0, 1, 2, 7, 6, 8]) if (kind < kindCount()) yield first.tile(kind);
-  } else {
-    for (const { points, eyes } of [shapes[1], mirror(shapes[1])]) {
-      const second = Shape.from(points, eyes, reach);
-      if (second) yield first.pair(second);
-      second?.free();
+function* floors({ shapes, reach, tries }: Job): Generator<Floor | undefined> {
+  const [first, second] = shapes.map(traced);
+  const shape = Shape.from(first.points, first.eyes, reach);
+  if (!shape) return;
+  for (const one of tries) {
+    if (!second) yield shape.tile(one);
+    else {
+      const { points, eyes } = one === 1 ? mirror(second) : second;
+      const other = Shape.from(points, eyes, reach);
+      if (other) yield shape.pair(other);
+      other?.free();
     }
   }
-  first.free();
+  shape.free();
 }
 
 let latest = 0;
@@ -75,10 +74,10 @@ self.onmessage = async ({ data }: MessageEvent<Job>) => {
   latest = data.id;
   await ready;
   let best = 0;
-  for (const floor of tries(data)) {
+  for (const floor of floors(data)) {
     const layout = floor && read(floor);
-    if (layout && worst(layout) > best) {
-      best = worst(layout);
+    if (layout && likeness(layout) > best) {
+      best = likeness(layout);
       self.postMessage({ id: data.id, layout, done: false } satisfies Answer);
     }
     // Lets a newer job in.

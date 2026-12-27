@@ -1,6 +1,7 @@
 import '@fontsource-variable/gabarito';
 import './style.css';
 import { ANIMALS, type Animal } from './animals.ts';
+import { Cutter } from './cutter.ts';
 import { PIECE_MM, save, toStl, toSvg } from './files.ts';
 import { WoodenFloor } from './floor/floor.ts';
 import { readCopies, woodOf, type Layout } from './floor/layout.ts';
@@ -12,7 +13,7 @@ import { readPicture } from './picture.ts';
 import { Ranking } from './ranking.ts';
 import { Ruler } from './ruler.ts';
 import { countVisits } from '../visits.ts';
-import type { Answer, Drawing, Job } from './worker.ts';
+import type { Drawing } from './worker.ts';
 
 const SETS: Wood<WoodId>[][] = [
   [WOODS.ivorywood, WOODS.purpleheart, WOODS.satinwood, WOODS.jatoba],
@@ -37,7 +38,6 @@ let two = false;
 let chosen: Shown[] = [];
 let layout: Layout | undefined;
 let state: 'working' | 'none' | 'done' | 'choose' | 'badImage' = 'working';
-let job = 0;
 
 const app = document.querySelector<HTMLElement>('#app')!;
 app.innerHTML = `
@@ -76,7 +76,7 @@ const button = (name: string) => one<HTMLButtonElement>(`[data-do="${name}"]`);
 const picker = one<HTMLInputElement>('input[type="file"]');
 const slider = one<HTMLInputElement>('input[type="range"]');
 
-const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+const cutter = new Cutter();
 const ruler = new Ruler(pick);
 const paper = new Paper((points) => own({ points, eyes: new Float32Array() }));
 const ranking = new Ranking((animals) => {
@@ -111,15 +111,20 @@ function choose(shape: Shown) {
 
 const find = (id: string) => ANIMALS.find((animal) => animal.id === id);
 
-/** Asks for the floor of the chosen shapes. */
+/** Asks for the floor of the chosen shapes, and lays it. */
 function cut() {
-  job++;
   layout = undefined;
-  if (two && chosen.length < 2) state = 'choose';
-  else {
-    state = 'working';
-    const shapes = chosen.map(({ points, eyes, picture }) => ({ points, eyes, picture }));
-    worker.postMessage({ id: job, shapes, reach: REACH } satisfies Job);
+  state = two && chosen.length < 2 ? 'choose' : 'working';
+  const asked = chosen;
+  if (state === 'working') {
+    const shapes = asked.map(({ points, eyes, picture }) => ({ points, eyes, picture }));
+    void cutter.cut(shapes, REACH).then((found) => {
+      if (chosen !== asked || state !== 'working') return;
+      layout = found;
+      state = found ? 'done' : asked.some((shape) => shape.picture) ? 'badImage' : 'none';
+      if (found) floor?.lay(found);
+      describe();
+    });
   }
   remember();
   describe();
@@ -133,15 +138,6 @@ function remember() {
   else address.searchParams.delete('bicho');
   history.replaceState(null, '', address.href.replaceAll('%2C', ','));
 }
-
-worker.onmessage = ({ data }: MessageEvent<Answer>) => {
-  if (data.id !== job) return;
-  if (data.layout) layout = data.layout;
-  if (!data.done) return;
-  state = layout ? 'done' : chosen.some((shape) => shape.picture) ? 'badImage' : 'none';
-  if (layout) floor?.lay(layout);
-  describe();
-};
 
 function describe() {
   const name = (i: number) => chosen[i]?.name[language] ?? '';
