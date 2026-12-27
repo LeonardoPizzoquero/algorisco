@@ -5,8 +5,8 @@ export interface Piece {
   origin: Float32Array;
   /** Shared area over joint area with the silhouette, from 0 to 1. */
   likeness: number;
-  /** x and y on the silhouette, x and y on the outline, and the size. Empty without an eye. */
-  eye: Float32Array;
+  /** Five numbers for each eye: x and y on the silhouette, x and y on the outline, and the size. */
+  eyes: Float32Array;
 }
 
 export interface Copy {

@@ -73,7 +73,7 @@ const slider = one<HTMLInputElement>('input[type="range"]');
 
 const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
 const ruler = new Ruler(pick);
-const paper = new Paper((points) => own({ points, eye: new Float32Array() }));
+const paper = new Paper((points) => own({ points, eyes: new Float32Array() }));
 app.append(ruler.element, paper.element);
 
 let floor: WoodenFloor | undefined;
@@ -105,7 +105,7 @@ function cut() {
   if (two && chosen.length < 2) state = 'choose';
   else {
     state = 'working';
-    const shapes = chosen.map(({ points, eye, picture }) => ({ points, eye, picture }));
+    const shapes = chosen.map(({ points, eyes, picture }) => ({ points, eyes, picture }));
     worker.postMessage({ id: job, shapes, reach: REACH } satisfies Job);
   }
   describe();
@@ -230,7 +230,7 @@ slider.addEventListener('input', () => floor?.setFit(slider.valueAsNumber));
 async function upload(file: Blob | undefined | null) {
   if (!file) return;
   try {
-    own({ points: new Float32Array(), eye: new Float32Array(), picture: await readPicture(file) });
+    own({ points: new Float32Array(), eyes: new Float32Array(), picture: await readPicture(file) });
   } catch {
     state = 'badImage';
     describe();

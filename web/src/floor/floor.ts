@@ -401,11 +401,13 @@ export class WoodenFloor {
   }
 }
 
-/** Puts the eye where it belongs while the outline is on its way. */
-function lookFrom(material: WoodMaterial, { eye }: Piece, fit: number) {
-  if (eye.length === 0) return;
-  const [x, y, toX, toY, size] = eye;
-  material.shared.uEye.value.set(x + (toX - x) * fit, y + (toY - y) * fit, size);
+/** Puts the eyes where they belong while the outline is on its way. */
+function lookFrom(material: WoodMaterial, { eyes }: Piece, fit: number) {
+  material.shared.uEyes.value.forEach((eye, i) => {
+    if (eyes.length < 5 * (i + 1)) return;
+    const [x, y, toX, toY, size] = eyes.subarray(5 * i);
+    eye.set(x + (toX - x) * fit, y + (toY - y) * fit, size);
+  });
 }
 
 /** Height above the floor and sway of a piece, some milliseconds after it was let go. */

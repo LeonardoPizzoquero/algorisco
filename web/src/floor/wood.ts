@@ -24,6 +24,7 @@ export const WOODS = {
 export type WoodId = keyof typeof WOODS;
 
 export const MOST_WOODS = 6;
+export const MOST_EYES = 2;
 
 const NOISE = /* glsl */ `
 float hash21(vec2 p) {
@@ -51,8 +52,8 @@ export class WoodMaterial extends MeshPhysicalMaterial {
     uDark: { value: Array.from({ length: MOST_WOODS }, () => new Color()) },
     uYears: { value: new Array<number>(MOST_WOODS).fill(10) },
     uWave: { value: new Array<number>(MOST_WOODS).fill(0.5) },
-    /** x and y of the eye on the piece and its size, or a size of zero. */
-    uEye: { value: new Vector3() },
+    /** x and y of each eye on the piece and its size, or a size of zero. */
+    uEyes: { value: Array.from({ length: MOST_EYES }, () => new Vector3()) },
   };
 
   constructor() {
@@ -75,7 +76,7 @@ export class WoodMaterial extends MeshPhysicalMaterial {
           uniform vec3 uDark[${MOST_WOODS}];
           uniform float uYears[${MOST_WOODS}];
           uniform float uWave[${MOST_WOODS}];
-          uniform vec3 uEye;
+          uniform vec3 uEyes[${MOST_EYES}];
           float woodGloss;
           ${NOISE}`,
         )
@@ -102,8 +103,9 @@ export class WoodMaterial extends MeshPhysicalMaterial {
             vec3 body = mix(uLight[wood], uDark[wood], tone);
             body *= 1.0 - 0.32 * pore;
             body *= 0.93 + 0.14 * vWood.y;
-            if (uEye.z > 0.0) {
-              float away = distance(vInside.xy * vec2(1.0, side), uEye.xy) / uEye.z;
+            for (int i = 0; i < ${MOST_EYES}; i++) {
+              if (uEyes[i].z <= 0.0) continue;
+              float away = distance(vInside.xy * vec2(1.0, side), uEyes[i].xy) / uEyes[i].z;
               float dark = dot(uLight[wood], vec3(0.3, 0.6, 0.1));
               vec3 inlay = dark > 0.16 ? vec3(0.018, 0.012, 0.01) : vec3(0.82, 0.7, 0.45);
               float soft = fwidth(away);

@@ -33,8 +33,8 @@ pub fn trace_outline(cells: &[u8], wide: usize) -> Option<Vec<f32>> {
 #[wasm_bindgen]
 pub struct Shape {
     goal: Goal,
-    /// The middle of the eye and its size.
-    eye: Option<(Point, f64)>,
+    /// The middle and the size of each eye.
+    eyes: Vec<(Point, f64)>,
     reach: f64,
 }
 
@@ -50,18 +50,18 @@ struct Piece {
     outline: Vec<f32>,
     origin: Vec<f32>,
     likeness: f64,
-    eye: Vec<f32>,
+    eyes: Vec<f32>,
 }
 
 impl Piece {
-    fn new(outline: &[Point], origin: &[Point], corners: &[usize], likeness: f64, eye: Option<(Point, f64)>) -> Self {
+    fn new(outline: &[Point], origin: &[Point], corners: &[usize], likeness: f64, eyes: &[(Point, f64)]) -> Self {
         let outline = smooth(outline, corners, FINE);
-        let eye = eye.map(|(at, size)| {
-            let mut numbers = write(&[at, carry(origin, &outline, at)]);
-            numbers.push(size as f32);
-            numbers
-        });
-        Self { outline: write(&outline), origin: write(origin), likeness, eye: eye.unwrap_or_default() }
+        let mut seen = vec![];
+        for &(at, size) in eyes {
+            seen.extend(write(&[at, carry(origin, &outline, at)]));
+            seen.push(size as f32);
+        }
+        Self { outline: write(&outline), origin: write(origin), likeness, eyes: seen }
     }
 }
 
@@ -75,22 +75,22 @@ impl Floor {
 #[wasm_bindgen]
 impl Shape {
     /// `points` holds x and y of each point. `reach` is how far the floor goes, where the shape has
-    /// an area of one. `eye` holds x, y and size, or nothing. Returns nothing when the points do not
+    /// an area of one. `eyes` holds x, y and size of each eye. Returns nothing when the points do not
     /// enclose anything.
     #[wasm_bindgen(js_name = from)]
-    pub fn from_points(points: &[f32], eye: &[f32], reach: f64) -> Option<Shape> {
+    pub fn from_points(points: &[f32], eyes: &[f32], reach: f64) -> Option<Shape> {
         let goal = Goal::new(&read(points))?;
-        let eye = match *eye {
-            [x, y, size] => Some((goal.locate(point(x.into(), y.into())), goal.growth() * f64::from(size))),
-            _ => None,
-        };
-        Some(Shape { goal, eye, reach })
+        let eyes = eyes
+            .chunks_exact(3)
+            .map(|eye| (goal.locate(point(eye[0].into(), eye[1].into())), goal.growth() * f64::from(eye[2])))
+            .collect();
+        Some(Shape { goal, eyes, reach })
     }
 
     /// The best tile of one kind, from zero to [`kind_count`].
     pub fn tile(&self, kind: usize) -> Option<Floor> {
         let tile = tiles(&self.goal, KINDS.get(kind)?, NORMAL).into_iter().next()?;
-        let piece = Piece::new(&tile.outline, &self.goal.follow(&tile.places, FINE), &tile.corners(), tile.likeness, self.eye);
+        let piece = Piece::new(&tile.outline, &self.goal.follow(&tile.places, FINE), &tile.corners(), tile.likeness, &self.eyes);
         Some(Floor::new(vec![piece], &neighbours(&tile), point(0.0, 0.0), self.reach))
     }
 
@@ -101,10 +101,11 @@ impl Shape {
         let laid = other.goal.follow(&found.places[1], FINE);
         let laid: Vec<Point> = laid.into_iter().map(|p| found.place.0 * p + found.place.1).collect();
         let (turn, shift) = found.place;
-        let eye = other.eye.map(|(at, size)| (turn * at + shift, turn.length() * size));
+        let eyes: Vec<(Point, f64)> =
+            other.eyes.iter().map(|&(at, size)| (turn * at + shift, turn.length() * size)).collect();
         let pieces = vec![
-            Piece::new(&found.first, &self.goal.follow(&found.places[0], FINE), &one, found.likeness[0], self.eye),
-            Piece::new(&found.second, &laid, &two, found.likeness[1], eye),
+            Piece::new(&found.first, &self.goal.follow(&found.places[0], FINE), &one, found.likeness[0], &self.eyes),
+            Piece::new(&found.second, &laid, &two, found.likeness[1], &eyes),
         ];
         Some(Floor::new(pieces, &found.neighbours(), point(0.0, 0.0), self.reach))
     }
@@ -128,9 +129,9 @@ impl Floor {
         self.pieces[piece].origin.clone()
     }
 
-    /// The eye: x and y on the silhouette, x and y on the piece, and its size. Empty without one.
-    pub fn eye(&self, piece: usize) -> Vec<f32> {
-        self.pieces[piece].eye.clone()
+    /// Five numbers for each eye: x and y on the silhouette, x and y on the piece, and the size.
+    pub fn eyes(&self, piece: usize) -> Vec<f32> {
+        self.pieces[piece].eyes.clone()
     }
 
     /// Shared area over joint area of a piece and its silhouette, from 0 to 1.

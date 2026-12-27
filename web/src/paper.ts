@@ -39,7 +39,8 @@ export class Paper {
     });
     this.canvas.addEventListener('pointermove', (event) => {
       if (!this.drawing) return;
-      for (const point of event.getCoalescedEvents?.() ?? [event]) this.add(point);
+      const between = event.getCoalescedEvents?.() ?? [];
+      for (const point of between.length > 0 ? between : [event]) this.add(point);
     });
     for (const name of ['pointerup', 'pointercancel'] as const) {
       this.canvas.addEventListener(name, () => {

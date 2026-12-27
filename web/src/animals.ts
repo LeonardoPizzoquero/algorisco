@@ -14,13 +14,13 @@ export interface Animal extends Drawing {
 
 const thousandths = (numbers: number[]) => Float32Array.from(numbers, (n) => n / 1000);
 
-export const ANIMALS: Animal[] = data.map(({ id, pt, en, latin, by, source, eye, points }) => ({
+export const ANIMALS: Animal[] = data.map(({ id, pt, en, latin, by, source, eyes, points }) => ({
   id,
   name: { pt, en },
   latin,
   by,
   source,
-  eye: thousandths(eye),
+  eyes: thousandths(eyes),
   points: thousandths(points),
 }));
 
