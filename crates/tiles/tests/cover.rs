@@ -2,9 +2,7 @@
 
 use silhouette_tiles::pair::{PAIR, PairEffort, pair};
 use silhouette_tiles::plane::{Move, neighbours, patch, spread};
-use silhouette_tiles::{
-    Effort, Goal, KINDS, Point, area, crosses_itself, paint::colours, point, smooth, tiles, trace,
-};
+use silhouette_tiles::{Effort, Goal, KINDS, Point, area, crosses_itself, paint::colours, point, smooth, tiles, trace};
 
 const QUICK: Effort = Effort { points: 48, cuts: 6, rounds: 12, climbs: 1 };
 
@@ -22,7 +20,8 @@ fn blob(seed: f64, arms: f64) -> Goal {
 
 fn inside(outline: &[Point], p: Point) -> bool {
     let sides = outline.iter().zip(outline.iter().cycle().skip(1));
-    let hits = sides.filter(|(a, b)| (a.y <= p.y) != (b.y <= p.y) && a.x + (p.y - a.y) / (b.y - a.y) * (b.x - a.x) > p.x);
+    let hits =
+        sides.filter(|(a, b)| (a.y <= p.y) != (b.y <= p.y) && a.x + (p.y - a.y) / (b.y - a.y) * (b.x - a.x) > p.x);
     hits.count() % 2 == 1
 }
 

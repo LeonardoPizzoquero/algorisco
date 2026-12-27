@@ -3,13 +3,15 @@ import './style.css';
 import { ANIMALS, type Animal } from './animals.ts';
 import { PIECE_MM, save, toStl, toSvg } from './files.ts';
 import { WoodenFloor } from './floor/floor.ts';
-import { woodOf, type Layout } from './floor/layout.ts';
+import { readCopies, woodOf, type Layout } from './floor/layout.ts';
 import { WOODS, type Wood, type WoodId } from './floor/wood.ts';
 import { chosenLanguage, fill, rememberLanguage, WOOD_NAMES, WORDS } from './i18n.ts';
+import first from './first.json';
 import { Paper } from './paper.ts';
 import { readPicture } from './picture.ts';
 import { Ranking } from './ranking.ts';
 import { Ruler } from './ruler.ts';
+import { countVisits } from '../visits.ts';
 import type { Answer, Drawing, Job } from './worker.ts';
 
 const SETS: Wood<WoodId>[][] = [
@@ -53,7 +55,7 @@ app.innerHTML = `
       <button data-do="woods"></button>
       <button data-do="download" popovertarget="download"></button>
       <button data-do="ranking"></button>
-      <a class="code" href="https://github.com/LeonardoPizzoquero"></a>
+      <a class="code" href="https://github.com/LeonardoPizzoquero/algorisco"></a>
     </div>
     <p class="credits"></p>
     <input type="file" accept="image/*" hidden />
@@ -107,6 +109,8 @@ function choose(shape: Shown) {
   cut();
 }
 
+const find = (id: string) => ANIMALS.find((animal) => animal.id === id);
+
 /** Asks for the floor of the chosen shapes. */
 function cut() {
   job++;
@@ -117,7 +121,17 @@ function cut() {
     const shapes = chosen.map(({ points, eyes, picture }) => ({ points, eyes, picture }));
     worker.postMessage({ id: job, shapes, reach: REACH } satisfies Job);
   }
+  remember();
   describe();
+}
+
+/** Keeps the chosen animals in the address, so that it can be shared. */
+function remember() {
+  const address = new URL(location.href);
+  const known = chosen.every((shape) => shape.source) && chosen.length === (two ? 2 : 1);
+  if (known) address.searchParams.set('bicho', chosen.map((shape) => shape.id).join());
+  else address.searchParams.delete('bicho');
+  history.replaceState(null, '', address.href.replaceAll('%2C', ','));
 }
 
 worker.onmessage = ({ data }: MessageEvent<Answer>) => {
@@ -258,10 +272,32 @@ addEventListener('drop', (event) => {
   void upload(event.dataTransfer?.files[0]);
 });
 
+/** The floor that the page brings along. */
+function layFirst() {
+  two = true;
+  chosen = first.ids.map((id) => find(id)!);
+  layout = {
+    pieces: first.pieces.map(({ outline, origin, likeness, eyes }) => ({
+      outline: Float32Array.from(outline),
+      origin: Float32Array.from(origin),
+      likeness,
+      eyes: Float32Array.from(eyes),
+    })),
+    copies: readCopies(Float32Array.from(first.moves), Uint8Array.from(first.colours)),
+  };
+  state = 'done';
+  floor?.lay(layout);
+  describe();
+}
+
 speak();
 const asked = new URLSearchParams(location.search).get('bicho')?.split(',') ?? [];
-const first = asked.flatMap((id) => ANIMALS.find((animal) => animal.id === id) ?? []).slice(0, 2);
-two = first.length === 2;
-chosen = first.length > 0 ? first : [ANIMALS.find((animal) => animal.id === 'coati')!];
-cut();
+const known = asked.flatMap((id) => find(id) ?? []).slice(0, 2);
+if (known.length === 0) layFirst();
+else {
+  two = known.length === 2;
+  chosen = known;
+  cut();
+}
 ruler.show(chosen[0] as Animal);
+countVisits();

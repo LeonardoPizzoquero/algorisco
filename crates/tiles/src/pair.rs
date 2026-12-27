@@ -11,7 +11,9 @@ use crate::point::{Point, ZERO, point};
 /// How the copies lie: only moved, or also with half turns at the corners.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Weave {
+    /// All copies of a shape face the same way.
     Straight,
+    /// Neighbours of the second and fourth edge are turned by half a turn.
     Turned,
 }
 
@@ -29,9 +31,13 @@ impl Weave {
 /// Where both outlines are cut. Lengths follow the first shape, `start` and `other` are first steps.
 #[derive(Clone, Copy, Debug)]
 pub struct PairCut {
+    /// How the copies lie.
     pub weave: Weave,
+    /// First step of the first edge on the first shape.
     pub start: usize,
+    /// Steps of each edge.
     pub lengths: [usize; 4],
+    /// First step on the second shape.
     pub other: usize,
 }
 
@@ -161,9 +167,11 @@ fn insert(best: &mut Vec<(f64, PairCut)>, score: f64, cut: PairCut, keep: usize,
 pub struct Pair {
     /// The first shape.
     pub first: Vec<Point>,
+    /// The second shape, next to the first one.
     pub second: Vec<Point>,
     /// The numbers of the points of both goals that the points of the outlines stand for.
     pub places: [Vec<usize>; 2],
+    /// Where the outlines are cut.
     pub cut: PairCut,
     /// The likeness of each shape to its goal, from 0 to 1.
     pub likeness: [f64; 2],
@@ -172,6 +180,7 @@ pub struct Pair {
 }
 
 impl Pair {
+    /// The likeness of the shape that lost more.
     pub fn worst(&self) -> f64 {
         self.likeness[0].min(self.likeness[1])
     }
@@ -235,7 +244,8 @@ fn fit(goals: [&Goal; 2], starts: [&[usize]; 2], cut: &PairCut, rounds: usize) -
     let count = starts[0].len();
     let space = space(cut, count);
     let mut places = [starts[0].to_vec(), starts[1].to_vec()];
-    let on_goal = |shape: usize, places: &[usize]| -> Vec<Point> { places.iter().map(|&i| goals[shape].points[i]).collect() };
+    let on_goal =
+        |shape: usize, places: &[usize]| -> Vec<Point> { places.iter().map(|&i| goals[shape].points[i]).collect() };
     // The second goal is first laid so that its edges point where the edges of the first one do.
     let (first, second) = (on_goal(0, &places[0]), on_goal(1, &places[1]));
     let (a, b) = (steps(&first), steps(&second));
@@ -294,11 +304,7 @@ fn joined(pair: &Pair) -> Pair {
     let meeting = pair.cut.meetings().into_iter().find(|&(edge, ..)| edge == 0).map_or(0, |(_, at, _)| at);
     let shift = pair.first[(at + long) % count] - pair.second[meeting % count];
     let second = pair.second.iter().map(|&p| p + shift).collect();
-    Pair {
-        second,
-        place: (pair.place.0, pair.place.1 + shift),
-        ..pair.clone()
-    }
+    Pair { second, place: (pair.place.0, pair.place.1 + shift), ..pair.clone() }
 }
 
 /// How hard to look for a pair.
@@ -306,13 +312,17 @@ fn joined(pair: &Pair) -> Pair {
 pub struct PairEffort {
     /// Points on each outline while searching. The shapes get twice as many.
     pub points: usize,
+    /// Cuts that are bent into shapes.
     pub cuts: usize,
+    /// Rounds of bending.
     pub rounds: usize,
     /// Pairs whose cut is moved step by step, and the most moves for each.
     pub climbs: usize,
+    /// The most moves for each of them.
     pub moves: usize,
 }
 
+/// About a second for each pair.
 pub const PAIR: PairEffort = PairEffort { points: 40, cuts: 24, rounds: 15, climbs: 3, moves: 10 };
 
 /// The best way to cover the plane with both goals. Mirror a goal before the call to try that too.

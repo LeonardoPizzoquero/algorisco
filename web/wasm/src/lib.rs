@@ -1,4 +1,4 @@
-//! The tools of the atelier for the browser.
+//! The tools of algorisco for the browser.
 
 use silhouette_tiles::pair::{PAIR, pair};
 use silhouette_tiles::plane::{Move, neighbours, spread};
@@ -90,7 +90,13 @@ impl Shape {
     /// The best tile of one kind, from zero to [`kind_count`].
     pub fn tile(&self, kind: usize) -> Option<Floor> {
         let tile = tiles(&self.goal, KINDS.get(kind)?, NORMAL).into_iter().next()?;
-        let piece = Piece::new(&tile.outline, &self.goal.follow(&tile.places, FINE), &tile.corners(), tile.likeness, &self.eyes);
+        let piece = Piece::new(
+            &tile.outline,
+            &self.goal.follow(&tile.places, FINE),
+            &tile.corners(),
+            tile.likeness,
+            &self.eyes,
+        );
         Some(Floor::new(vec![piece], &neighbours(&tile), point(0.0, 0.0), self.reach))
     }
 

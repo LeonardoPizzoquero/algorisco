@@ -7,14 +7,19 @@ use crate::point::{Point, ZERO, point};
 /// A way of moving the plane without bending it: mirror, then turn, then shift.
 #[derive(Clone, Copy, Debug)]
 pub struct Move {
+    /// Mirrored across the x axis first.
     pub mirrored: bool,
+    /// Then turned, as a point at distance one.
     pub turn: Point,
+    /// Then moved.
     pub shift: Point,
 }
 
+/// The move that changes nothing.
 pub const STAY: Move = Move { mirrored: false, turn: Point { x: 1.0, y: 0.0 }, shift: ZERO };
 
 impl Move {
+    /// Where a point goes.
     pub fn apply(self, p: Point) -> Point {
         self.turn * if self.mirrored { p.conj() } else { p } + self.shift
     }

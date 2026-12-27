@@ -19,7 +19,7 @@ else
     MINGW*-x86_64) platform=x86_64-pc-windows-msvc sum=35616827d8492f35aaca103a83ef0fe8a8f6b09b0f3996b892a79b80e5aebae2 ;;
     *) echo "install the tool first: cargo install wasm-bindgen-cli --version $version --locked" >&2; exit 1 ;;
   esac
-  folder="$HOME/.cache/atelier-wasm-bindgen"
+  folder="$HOME/.cache/algorisco-wasm-bindgen"
   name="wasm-bindgen-$version-$platform"
   tool="$folder/$name/wasm-bindgen"
   if [ ! -d "$folder/$name" ]; then
@@ -31,6 +31,6 @@ else
   fi
 fi
 
-cargo build --release -p atelier-web --target wasm32-unknown-unknown
+cargo build --release --locked -p algorisco-web --target wasm32-unknown-unknown
 "$tool" --target web --out-dir web/src/wasm \
-  "${CARGO_TARGET_DIR:-target}/wasm32-unknown-unknown/release/atelier_web.wasm"
+  "${CARGO_TARGET_DIR:-target}/wasm32-unknown-unknown/release/algorisco_web.wasm"

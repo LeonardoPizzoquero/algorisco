@@ -1,4 +1,4 @@
-import init, { kindCount, Shape, traceOutline, type Floor } from './wasm/atelier_web.js';
+import init, { kindCount, Shape, traceOutline, type Floor } from '../wasm/algorisco_web.js';
 import { readCopies, type Layout } from './floor/layout.ts';
 
 /** A silhouette: x and y of each point, and x, y and size of each eye. */

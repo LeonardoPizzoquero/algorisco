@@ -16,17 +16,20 @@ pub enum Link {
     Glide(usize, usize, bool),
 }
 
+/// A way of cutting an outline into edges that match.
 #[derive(Debug)]
 pub struct Kind {
     /// The usual name: T translation, C turn, G glide reflection.
     pub name: &'static str,
     /// The length that each edge takes: edges with the same number are equally long.
     pub slots: &'static [usize],
+    /// How the edges match.
     pub links: &'static [Link],
 }
 
 use Link::{Flip, Glide, Shift, Turn};
 
+/// All nine of them.
 pub static KINDS: [Kind; 9] = [
     Kind { name: "TTTTTT", slots: &[0, 1, 2, 0, 1, 2], links: &[Shift(0, 3), Shift(1, 4), Shift(2, 5)] },
     Kind {
@@ -39,16 +42,8 @@ pub static KINDS: [Kind; 9] = [
         slots: &[0, 1, 2, 0, 2, 1],
         links: &[Shift(0, 3), Glide(1, 5, false), Glide(2, 4, false)],
     },
-    Kind {
-        name: "TCCTCC",
-        slots: &[0, 1, 2, 0, 3, 4],
-        links: &[Shift(0, 3), Flip(1), Flip(2), Flip(4), Flip(5)],
-    },
-    Kind {
-        name: "TCCTGG",
-        slots: &[0, 1, 2, 0, 3, 3],
-        links: &[Shift(0, 3), Flip(1), Flip(2), Glide(4, 5, false)],
-    },
+    Kind { name: "TCCTCC", slots: &[0, 1, 2, 0, 3, 4], links: &[Shift(0, 3), Flip(1), Flip(2), Flip(4), Flip(5)] },
+    Kind { name: "TCCTGG", slots: &[0, 1, 2, 0, 3, 3], links: &[Shift(0, 3), Flip(1), Flip(2), Glide(4, 5, false)] },
     Kind {
         name: "CG1CG2G1G2",
         slots: &[0, 1, 2, 3, 1, 3],
@@ -59,27 +54,21 @@ pub static KINDS: [Kind; 9] = [
         slots: &[0, 0, 1, 1, 2, 2],
         links: &[Turn(0, 1, 120.0), Turn(2, 3, 120.0), Turn(4, 5, 120.0)],
     },
-    Kind {
-        name: "CC4C4C4C4",
-        slots: &[0, 1, 1, 2, 2],
-        links: &[Flip(0), Turn(1, 2, 90.0), Turn(3, 4, 90.0)],
-    },
-    Kind {
-        name: "CC3C3C6C6",
-        slots: &[0, 1, 1, 2, 2],
-        links: &[Flip(0), Turn(1, 2, 120.0), Turn(3, 4, 60.0)],
-    },
+    Kind { name: "CC4C4C4C4", slots: &[0, 1, 1, 2, 2], links: &[Flip(0), Turn(1, 2, 90.0), Turn(3, 4, 90.0)] },
+    Kind { name: "CC3C3C6C6", slots: &[0, 1, 1, 2, 2], links: &[Flip(0), Turn(1, 2, 120.0), Turn(3, 4, 60.0)] },
 ];
 
 /// Where the edges of one kind start on an outline, and how long they are.
 #[derive(Clone, Debug)]
 pub struct Template {
+    /// Which edges there are and how they match.
     pub kind: &'static Kind,
     /// First step and number of steps of each edge. Steps wrap around the outline.
     pub edges: Vec<(usize, usize)>,
 }
 
 impl Template {
+    /// The cut that starts at step `start`, with a length for each slot of the kind.
     pub fn new(kind: &'static Kind, start: usize, lengths: &[usize]) -> Self {
         let mut at = start;
         let edges = kind
@@ -104,8 +93,10 @@ impl Template {
             lengths[slot] = long;
             times[slot] += 1;
         }
-        let mut near: Vec<Self> =
-            [1, 2, count - 1, count - 2].iter().map(|by| Self::new(self.kind, (start + by) % count, &lengths)).collect();
+        let mut near: Vec<Self> = [1, 2, count - 1, count - 2]
+            .iter()
+            .map(|by| Self::new(self.kind, (start + by) % count, &lengths))
+            .collect();
         for from in 0..slots {
             for to in 0..slots {
                 let unit: usize = if times[from] == times[to] { 1 } else { times[from].max(times[to]) };

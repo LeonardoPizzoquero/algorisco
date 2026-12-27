@@ -1,6 +1,6 @@
 [package]
-name = "atelier-web"
-description = "The tools of the atelier for the browser"
+name = "algorisco-web"
+description = "The tools of algorisco for the browser"
 publish = false
 version.workspace = true
 edition.workspace = true

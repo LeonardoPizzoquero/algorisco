@@ -17,8 +17,11 @@ struct Lattice {
 impl Lattice {
     /// The two shortest shifts of the pattern in different directions.
     fn new(copies: &[Move]) -> Option<Self> {
-        let mut shifts: Vec<Point> =
-            copies.iter().filter(|m| !m.mirrored && (m.turn - point(1.0, 0.0)).power() < 1e-6).map(|m| m.shift).collect();
+        let mut shifts: Vec<Point> = copies
+            .iter()
+            .filter(|m| !m.mirrored && (m.turn - point(1.0, 0.0)).power() < 1e-6)
+            .map(|m| m.shift)
+            .collect();
         shifts.sort_by(|p, q| p.power().total_cmp(&q.power()));
         let a = *shifts.iter().find(|s| s.power() > 1e-6)?;
         let b = *shifts.iter().find(|s| a.cross(**s).abs() > 1e-3 * a.power())?;

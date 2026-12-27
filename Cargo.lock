@@ -3,7 +3,7 @@
 version = 4
 
 [[package]]
-name = "atelier-web"
+name = "algorisco-web"
 version = "0.1.0"
 dependencies = [
  "silhouette-tiles",

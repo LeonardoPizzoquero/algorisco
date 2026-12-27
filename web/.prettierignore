@@ -2,5 +2,6 @@ node_modules
 dist
 src/wasm
 package-lock.json
-src/animals.json
-src/ranking.json
+src/bichos/animals.json
+src/bichos/ranking.json
+src/bichos/first.json

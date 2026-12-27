@@ -7,6 +7,7 @@ const GRID: usize = 200;
 /// How far a place moves towards the middle of its neighbours, in hundredths of half the way.
 const RELAX: i64 = 12;
 
+/// The area inside, or minus that when the outline is walked with the clock.
 pub fn area(outline: &[Point]) -> f64 {
     let next = outline.iter().cycle().skip(1);
     outline.iter().zip(next).map(|(a, b)| a.cross(*b)).sum::<f64>() / 2.0
@@ -37,6 +38,7 @@ pub fn even(outline: &[Point], count: usize, shift: f64) -> Vec<Point> {
 
 /// The shape asked for: area one, centred, walked against the clock.
 pub struct Goal {
+    /// The outline, at equal distances.
     pub points: Vec<Point>,
     /// What was taken from the points that came in, and then how much they grew.
     middle: Point,
@@ -131,7 +133,10 @@ impl Goal {
             let (a, b) = (self.points[i % self.points.len()], self.points[(i + 1) % self.points.len()]);
             a + (b - a).scale(part)
         };
-        (0..count * by).map(|i| (i / by, (i % by) as f64 / by as f64)).map(|(i, t)| point(at(i) + (at(i + 1) - at(i)) * t)).collect()
+        (0..count * by)
+            .map(|i| (i / by, (i % by) as f64 / by as f64))
+            .map(|(i, t)| point(at(i) + (at(i + 1) - at(i)) * t))
+            .collect()
     }
 }
 
@@ -171,6 +176,7 @@ pub fn overlap(goal: &Goal, outline: &[Point]) -> f64 {
     shared as f64 / joint.max(1) as f64
 }
 
+/// Two sides that are not neighbours touch or cross.
 pub fn crosses_itself(outline: &[Point]) -> bool {
     let count = outline.len();
     let side = |a: Point, b: Point, c: Point| (b - a).cross(c - a);

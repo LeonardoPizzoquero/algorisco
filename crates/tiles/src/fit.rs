@@ -194,9 +194,11 @@ impl Space {
 /// An outline that covers the plane, and how it does so.
 #[derive(Clone, Debug)]
 pub struct Tile {
+    /// The outline, which covers the plane.
     pub outline: Vec<Point>,
     /// The number of the goal's point that each point of the outline stands for.
     pub places: Vec<usize>,
+    /// Where its edges are.
     pub cut: Template,
     /// Double angle of the mirror, for kinds with mirrored edges.
     pub mirror: Point,
@@ -229,7 +231,8 @@ pub fn fit(goal: &Goal, start: &[Point], cut: &Template, rounds: usize) -> Optio
         if (round % 3 == 0 || round == rounds) && !crosses_itself(&outline) {
             let likeness = overlap(goal, &outline);
             if best.as_ref().is_none_or(|tile| tile.likeness < likeness) {
-                best = Some(Tile { outline: outline.clone(), places: places.clone(), cut: cut.clone(), mirror, likeness });
+                best =
+                    Some(Tile { outline: outline.clone(), places: places.clone(), cut: cut.clone(), mirror, likeness });
             }
         }
         for i in 0..count {

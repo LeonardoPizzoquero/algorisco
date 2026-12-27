@@ -149,7 +149,15 @@ struct Search<'a> {
 
 impl Search<'_> {
     /// Places edge `edges.len()` and the ones after it. `left` is the number of steps not yet taken.
-    fn place(&mut self, start: usize, lengths: &mut [usize; 5], known: usize, left: usize, edges: &mut Vec<(usize, usize)>, bill: Bill) {
+    fn place(
+        &mut self,
+        start: usize,
+        lengths: &mut [usize; 5],
+        known: usize,
+        left: usize,
+        edges: &mut Vec<(usize, usize)>,
+        bill: Bill,
+    ) {
         let edge = edges.len();
         if edge == self.kind.slots.len() {
             let cost = bill.close();
@@ -180,7 +188,15 @@ impl Search<'_> {
         }
     }
 
-    fn step(&mut self, start: usize, lengths: &mut [usize; 5], known: usize, left: usize, edges: &mut Vec<(usize, usize)>, mut bill: Bill) {
+    fn step(
+        &mut self,
+        start: usize,
+        lengths: &mut [usize; 5],
+        known: usize,
+        left: usize,
+        edges: &mut Vec<(usize, usize)>,
+        mut bill: Bill,
+    ) {
         let edge = edges.len();
         let at = edges.last().map_or(start, |&(at, long)| at + long);
         edges.push((at, lengths[self.kind.slots[edge]]));

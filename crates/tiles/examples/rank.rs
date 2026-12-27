@@ -2,18 +2,19 @@
 //!
 //! rank FOLDER RESULT [points cuts climbs] [names, one per line, on standard input when `-`]
 
+use silhouette_tiles::{Effort, Goal, KINDS, Point, point, tiles};
 use std::collections::HashSet;
 use std::fs;
 use std::io::Write;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use silhouette_tiles::{Effort, Goal, KINDS, Point, point, tiles};
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let number = |i: usize, usual: usize| args.get(i).map_or(usual, |n| n.parse().expect("a number"));
     let effort = Effort { points: number(2, 60), cuts: number(3, 4), rounds: 12, climbs: number(4, 1) };
-    let only: Option<HashSet<String>> = (args.last().unwrap() == "-").then(|| std::io::stdin().lines().map(Result::unwrap).collect());
+    let only: Option<HashSet<String>> =
+        (args.last().unwrap() == "-").then(|| std::io::stdin().lines().map(Result::unwrap).collect());
     let done: HashSet<String> = fs::read_to_string(&args[1])
         .unwrap_or_default()
         .lines()
@@ -41,7 +42,8 @@ fn main() {
                     });
                     if let Some(tile) = best {
                         let edges: Vec<String> = tile.cut.edges.iter().map(|e| format!("{},{}", e.0, e.1)).collect();
-                        let points: Vec<String> = tile.outline.iter().map(|p| format!("{:.4},{:.4}", p.x, p.y)).collect();
+                        let points: Vec<String> =
+                            tile.outline.iter().map(|p| format!("{:.4},{:.4}", p.x, p.y)).collect();
                         line += &format!(
                             "\t{:.4}\t{}\t{}\t{:.5},{:.5}\t{}",
                             tile.likeness,

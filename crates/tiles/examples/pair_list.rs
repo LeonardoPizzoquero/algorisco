@@ -1,9 +1,9 @@
 //! Fits the pairs named on standard input: pair_list FOLDER < "first second mirrored(0 or 1)" lines.
 
-use std::io::BufRead;
-use std::sync::atomic::{AtomicUsize, Ordering};
 use silhouette_tiles::pair::{PAIR, pair};
 use silhouette_tiles::{Goal, Point, point};
+use std::io::BufRead;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 fn main() {
     let folder = std::env::args().nth(1).expect("a folder of outlines");
