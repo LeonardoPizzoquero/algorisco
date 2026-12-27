@@ -162,8 +162,8 @@ pub struct Pair {
     /// The first shape.
     pub first: Vec<Point>,
     pub second: Vec<Point>,
-    /// The points of both goals, laid over the shapes, that the points of the outlines stand for.
-    pub origins: [Vec<Point>; 2],
+    /// The numbers of the points of both goals that the points of the outlines stand for.
+    pub places: [Vec<usize>; 2],
     pub cut: PairCut,
     /// The likeness of each shape to its goal, from 0 to 1.
     pub likeness: [f64; 2],
@@ -262,11 +262,10 @@ fn fit(goals: [&Goal; 2], starts: [&[usize]; 2], cut: &PairCut, rounds: usize) -
         if (round % 3 == 0 || round == rounds) && !crosses_itself(one) && !crosses_itself(two) {
             let likeness = [overlap(goals[0], one), overlap(goals[1], &back)];
             if best.as_ref().is_none_or(|pair| pair.worst() < likeness[0].min(likeness[1])) {
-                let laid = on_goal(1, &places[1]).iter().map(|&p| place.0 * p + place.1).collect();
                 best = Some(Pair {
                     first: one.to_vec(),
                     second: two.to_vec(),
-                    origins: [on_goal(0, &places[0]), laid],
+                    places: places.clone(),
                     cut: *cut,
                     likeness,
                     place,
@@ -276,6 +275,10 @@ fn fit(goals: [&Goal; 2], starts: [&[usize]; 2], cut: &PairCut, rounds: usize) -
         for i in 0..count {
             places[0][i] = goals[0].nearest(one[i], Some(places[0][i]));
             places[1][i] = goals[1].nearest(back[i], Some(places[1][i]));
+        }
+        goals[0].relax(&mut places[0]);
+        goals[1].relax(&mut places[1]);
+        for i in 0..count {
             let target = place.0 * goals[1].points[places[1][i]] + place.1;
             wanted[i] = (one[i] + goals[0].points[places[0][i]]).scale(0.5);
             wanted[count + i] = (two[i] + target).scale(0.5);
@@ -290,10 +293,9 @@ fn joined(pair: &Pair) -> Pair {
     let (at, long) = pair.cut.edge(0);
     let meeting = pair.cut.meetings().into_iter().find(|&(edge, ..)| edge == 0).map_or(0, |(_, at, _)| at);
     let shift = pair.first[(at + long) % count] - pair.second[meeting % count];
-    let moved = |points: &[Point]| points.iter().map(|&p| p + shift).collect();
+    let second = pair.second.iter().map(|&p| p + shift).collect();
     Pair {
-        second: moved(&pair.second),
-        origins: [pair.origins[0].clone(), moved(&pair.origins[1])],
+        second,
         place: (pair.place.0, pair.place.1 + shift),
         ..pair.clone()
     }

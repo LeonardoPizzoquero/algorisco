@@ -1,8 +1,8 @@
 import { Color, MeshPhysicalMaterial, Vector3 } from 'three';
 
 /** A wood: the colours of its light and dark years, how close the years are, and how wavy. */
-export interface Wood {
-  id: string;
+export interface Wood<Id extends string = string> {
+  id: Id;
   light: string;
   dark: string;
   years: number;
@@ -14,12 +14,12 @@ export const WOODS = {
   ivorywood: { id: 'ivorywood', light: '#ecd9ae', dark: '#d6b67c', years: 9, wave: 0.5 },
   purpleheart: { id: 'purpleheart', light: '#7d3a68', dark: '#4a1d42', years: 13, wave: 0.35 },
   brazilwood: { id: 'brazilwood', light: '#c8481c', dark: '#87240f', years: 11, wave: 0.6 },
-  walnut: { id: 'walnut', light: '#6b4527', dark: '#33200f', years: 8, wave: 1 },
+  imbuia: { id: 'imbuia', light: '#6b4527', dark: '#33200f', years: 8, wave: 1 },
   satinwood: { id: 'satinwood', light: '#e3a63a', dark: '#b87718', years: 12, wave: 0.7 },
   rosewood: { id: 'rosewood', light: '#4a2618', dark: '#160b08', years: 10, wave: 1.2 },
   jatoba: { id: 'jatoba', light: '#b0603a', dark: '#74321b', years: 9, wave: 0.8 },
   peroba: { id: 'peroba', light: '#dc9a74', dark: '#b4694a', years: 14, wave: 0.6 },
-} satisfies Record<string, Wood>;
+} as const satisfies Record<string, Wood>;
 
 export type WoodId = keyof typeof WOODS;
 
@@ -56,11 +56,14 @@ export class WoodMaterial extends MeshPhysicalMaterial {
   };
 
   constructor() {
-    super({ roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.32 });
+    super({ roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.4 });
     this.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, this.shared);
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nattribute vec4 aWood;\nvarying vec4 vWood;\nvarying vec3 vInside;')
+        .replace(
+          '#include <common>',
+          '#include <common>\nattribute vec4 aWood;\nvarying vec4 vWood;\nvarying vec3 vInside;',
+        )
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWood = aWood;\nvInside = position;');
       shader.fragmentShader = shader.fragmentShader
         .replace(
@@ -80,8 +83,9 @@ export class WoodMaterial extends MeshPhysicalMaterial {
           '#include <color_fragment>',
           `#include <color_fragment>
           {
-            // aWood: which wood, a number for this copy, the way the years run, and light from hovering.
-            int wood = int(vWood.x + 0.5);
+            // aWood: which wood (8 more for a mirrored copy), a number for this copy, the way the years run, and light from hovering.
+            int wood = int(mod(vWood.x + 0.5, 8.0));
+            float side = vWood.x > 7.5 ? -1.0 : 1.0;
             float seed = vWood.y * 37.0;
             float c = cos(vWood.z), s = sin(vWood.z);
             vec2 board = vec2(c * vInside.x + s * vInside.y, c * vInside.y - s * vInside.x) + vec2(seed, seed * 0.37);
@@ -99,7 +103,7 @@ export class WoodMaterial extends MeshPhysicalMaterial {
             body *= 1.0 - 0.32 * pore;
             body *= 0.93 + 0.14 * vWood.y;
             if (uEye.z > 0.0) {
-              float away = distance(vInside.xy, uEye.xy) / uEye.z;
+              float away = distance(vInside.xy * vec2(1.0, side), uEye.xy) / uEye.z;
               float dark = dot(uLight[wood], vec3(0.3, 0.6, 0.1));
               vec3 inlay = dark > 0.16 ? vec3(0.018, 0.012, 0.01) : vec3(0.82, 0.7, 0.45);
               float soft = fwidth(away);
@@ -110,7 +114,10 @@ export class WoodMaterial extends MeshPhysicalMaterial {
             woodGloss = tone * 0.16 + pore * 0.2;
           }`,
         )
-        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + woodGloss - 0.08, 0.2, 1.0);');
+        .replace(
+          '#include <roughnessmap_fragment>',
+          '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + woodGloss - 0.08, 0.2, 1.0);',
+        );
     };
   }
 

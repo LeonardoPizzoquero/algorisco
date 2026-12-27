@@ -1,0 +1,487 @@
+:root {
+  --plastic: rgb(9 82 62 / 0.86);
+  --deep: #063527;
+  --rim: #7be3bb;
+  --ink: #e9fff5;
+  --pencil: #fffaf0;
+  --room: clamp(12px, 1.6vw, 22px);
+  font-family: 'Gabarito Variable', sans-serif;
+  font-size: 16px;
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  height: 100dvh;
+  overflow: hidden;
+  background: #120d0a;
+}
+
+#floor {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+#app[data-flat]::before {
+  content: attr(data-flat);
+  position: fixed;
+  inset: 40% 10% auto;
+  text-align: center;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--pencil);
+  outline-offset: 2px;
+}
+
+/* Everything that lies on the floor is cut from the same clear green plastic. */
+.plate {
+  position: fixed;
+  background: var(--plastic);
+  box-shadow:
+    inset 0 0 0 1.5px rgb(123 227 187 / 0.55),
+    inset 0 10px 24px rgb(123 227 187 / 0.08),
+    0 3px 2px rgb(20 8 2 / 0.35),
+    0 12px 26px rgb(20 8 2 / 0.4);
+}
+
+.intro {
+  top: var(--room);
+  left: var(--room);
+  width: min(332px, calc(100vw - 2 * var(--room)));
+  padding: 22px 22px 16px;
+  border-radius: 10px 44px 10px 10px;
+  /* The hole to hang the template on the wall. */
+  mask: radial-gradient(circle 9px at calc(100% - 26px) 26px, transparent 8.5px, #000 9px);
+}
+
+.intro h1 {
+  margin: 0 34px 0 0;
+  font-size: 31px;
+  line-height: 1.02;
+  font-weight: 700;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+.intro p {
+  margin: 10px 0 0;
+  line-height: 1.38;
+}
+
+.status {
+  min-height: 1.38em;
+  font-weight: 700;
+  color: var(--pencil);
+}
+
+.credits {
+  font-size: 13px;
+  color: #bfe9d7;
+}
+
+.credits a {
+  color: inherit;
+}
+
+/* A slot with a stop at each end. */
+.modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 14px;
+  padding: 3px;
+  border-radius: 99px;
+  background: var(--deep);
+}
+
+.modes button {
+  padding: 8px 6px;
+  border-radius: 99px;
+}
+
+.modes button[aria-pressed='true'] {
+  background: var(--rim);
+  color: var(--deep);
+  font-weight: 700;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 18px;
+  margin-top: 8px;
+}
+
+.actions button {
+  padding: 9px 0;
+  text-align: left;
+  border-bottom: 1.5px solid rgb(123 227 187 / 0.35);
+}
+
+.actions button:nth-last-child(-n + 2) {
+  border-bottom-color: transparent;
+}
+
+.actions button:hover:enabled {
+  border-bottom-color: var(--pencil);
+}
+
+.actions button:disabled {
+  color: #8fc4ae;
+  cursor: default;
+}
+
+.files {
+  inset: auto;
+  top: var(--room);
+  left: calc(var(--room) + 346px);
+  margin: 0;
+  padding: 8px;
+  border: 0;
+  border-radius: 10px;
+  color: inherit;
+  width: 270px;
+}
+
+.files button {
+  display: grid;
+  width: 100%;
+  padding: 10px 12px;
+  text-align: left;
+  border-radius: 6px;
+}
+
+.files button:hover {
+  background: var(--deep);
+}
+
+.files strong {
+  font-size: 18px;
+}
+
+.fit {
+  top: var(--room);
+  right: var(--room);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 18px;
+  border-radius: 99px;
+}
+
+.fit input {
+  appearance: none;
+  width: clamp(110px, 15vw, 210px);
+  height: 26px;
+  margin: 0;
+  background: none;
+  cursor: grab;
+}
+
+.fit input::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 9px;
+  background: var(--deep);
+  box-shadow: 0 0 0 1px rgb(123 227 187 / 0.5);
+}
+
+.fit input::-moz-range-track {
+  height: 8px;
+  border-radius: 9px;
+  background: var(--deep);
+  box-shadow: 0 0 0 1px rgb(123 227 187 / 0.5);
+}
+
+.fit input::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: var(--rim);
+  border: 6px solid var(--deep);
+  box-shadow: 0 0 0 1.5px var(--rim);
+}
+
+.fit input::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--rim);
+  border: 6px solid var(--deep);
+  box-shadow: 0 0 0 1.5px var(--rim);
+}
+
+.language {
+  top: calc(var(--room) + 62px);
+  right: var(--room);
+  padding: 7px 16px;
+  border-radius: 99px;
+  font-size: 14px;
+}
+
+.ruler {
+  position: fixed;
+  inset: auto 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  filter: drop-shadow(0 -4px 7px rgb(20 8 2 / 0.4));
+}
+
+.ruler-track {
+  position: relative;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+
+.ruler-track svg {
+  display: block;
+}
+
+.plastic {
+  fill: var(--plastic);
+  fill-rule: evenodd;
+}
+
+.ticks {
+  stroke: var(--rim);
+  stroke-width: 1;
+  opacity: 0.75;
+}
+
+.number {
+  font-size: 11px;
+  fill: #bfe9d7;
+}
+
+.rim {
+  fill: none;
+  stroke: var(--rim);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+/* The pencil goes around the hole of the chosen animal. */
+.trace {
+  fill: none;
+  stroke: var(--pencil);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  visibility: hidden;
+}
+
+.trace.drawn {
+  visibility: visible;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.7s ease-in-out;
+}
+
+.hole {
+  position: absolute;
+  top: 18px;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 10px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.hole:hover,
+.hole[aria-pressed='true'] {
+  color: var(--pencil);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+}
+
+.hole:focus-visible {
+  outline-offset: -3px;
+}
+
+.ruler-arrow {
+  position: absolute;
+  z-index: 1;
+  right: 10px;
+  top: 50%;
+  translate: 0 -50%;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--deep);
+  box-shadow: 0 0 0 1.5px var(--rim);
+}
+
+.ruler-arrow.back {
+  right: auto;
+  left: 10px;
+  rotate: 180deg;
+}
+
+.ruler-arrow svg,
+.paper-close svg {
+  width: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
+}
+
+.paper {
+  width: min(680px, 94vw);
+  max-height: 94dvh;
+  padding: 24px;
+  border: 0;
+  color: #2d2a28;
+  background: #f7f7f2;
+  box-shadow: 0 24px 60px rgb(10 4 0 / 0.6);
+  rotate: -0.6deg;
+}
+
+.paper::backdrop {
+  background: rgb(18 10 4 / 0.55);
+}
+
+.paper h2 {
+  margin: 0 48px 14px 0;
+  font-size: 22px;
+  line-height: 1.15;
+}
+
+.paper canvas {
+  display: block;
+  width: 100%;
+  height: min(56dvh, 480px);
+  touch-action: none;
+  cursor: crosshair;
+  background:
+    linear-gradient(#c9dbe6 1px, transparent 1px) 0 0 / 100% 20px,
+    linear-gradient(90deg, #c9dbe6 1px, transparent 1px) 0 0 / 20px 100%;
+  border: 1px solid #c9dbe6;
+}
+
+.paper div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.paper div button {
+  padding: 11px 20px;
+  border-radius: 99px;
+  border: 1.5px solid currentColor;
+}
+
+.paper .main {
+  background: #0c5742;
+  border-color: #0c5742;
+  color: #fff;
+  font-weight: 700;
+}
+
+.paper .main:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.paper-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 44px;
+  height: 44px;
+}
+
+.paper :focus-visible {
+  outline-color: #0c5742;
+}
+
+@media (max-width: 720px) {
+  .intro {
+    right: var(--room);
+    width: auto;
+    padding: 14px 16px 10px;
+    border-radius: 10px;
+    mask: none;
+  }
+
+  .intro h1 {
+    margin: 0;
+    font-size: 23px;
+  }
+
+  .about,
+  .intro .credits {
+    display: none;
+  }
+
+  .intro .status {
+    margin-top: 4px;
+  }
+
+  .modes {
+    margin-top: 8px;
+  }
+
+  .files {
+    top: auto;
+    bottom: 220px;
+    left: var(--room);
+  }
+
+  .fit {
+    top: auto;
+    right: 50%;
+    translate: 50% 0;
+    bottom: calc(160px + env(safe-area-inset-bottom));
+    white-space: nowrap;
+  }
+
+  .language {
+    top: var(--room);
+    padding: 14px 16px;
+    background: none;
+    box-shadow: none;
+  }
+}
+
+@media (max-height: 640px) {
+  .about,
+  .intro .credits {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trace.drawn {
+    transition: none;
+  }
+}

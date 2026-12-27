@@ -5,6 +5,8 @@ export interface Piece {
   origin: Float32Array;
   /** Shared area over joint area with the silhouette, from 0 to 1. */
   likeness: number;
+  /** x and y on the silhouette, x and y on the outline, and the size. Empty without an eye. */
+  eye: Float32Array;
 }
 
 export interface Copy {
@@ -55,4 +57,13 @@ export function middle(points: Float32Array): [number, number] {
     y += points[i + 1];
   }
   return [(2 * x) / points.length, (2 * y) / points.length];
+}
+
+/** Woods in a set: as many as one shape ever needs colours. */
+const WOODS_IN_SET = 4;
+
+/** Which wood of the set a copy is made of: with two shapes, each one has its own. */
+export function woodOf(layout: Layout, piece: number, copy: Copy): number {
+  if (layout.pieces.length === 1) return copy.colour % WOODS_IN_SET;
+  return piece === 0 ? 0 : 1 + (copy.colour % 2);
 }

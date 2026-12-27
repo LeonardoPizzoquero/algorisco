@@ -4,6 +4,8 @@ use crate::point::{Point, ZERO, point};
 
 const GOAL_POINTS: usize = 960;
 const GRID: usize = 200;
+/// How far a place moves towards the middle of its neighbours, in hundredths of half the way.
+const RELAX: i64 = 12;
 
 pub fn area(outline: &[Point]) -> f64 {
     let next = outline.iter().cycle().skip(1);
@@ -36,6 +38,9 @@ pub fn even(outline: &[Point], count: usize, shift: f64) -> Vec<Point> {
 /// The shape asked for: area one, centred, walked against the clock.
 pub struct Goal {
     pub points: Vec<Point>,
+    /// What was taken from the points that came in, and then how much they grew.
+    middle: Point,
+    scale: f64,
     /// Half the side of the square where shapes are compared.
     reach: f64,
     cells: Vec<bool>,
@@ -59,7 +64,17 @@ impl Goal {
         }
         let reach = 1.15 * points.iter().map(|p| p.x.abs().max(p.y.abs())).fold(0.0, f64::max);
         let cells = fill(&points, reach);
-        Some(Self { points, reach, cells })
+        Some(Self { points, middle, scale, reach, cells })
+    }
+
+    /// Where a point of the shape that came in lies now.
+    pub fn locate(&self, p: Point) -> Point {
+        (p - self.middle).scale(self.scale)
+    }
+
+    /// How much longer than before everything is.
+    pub fn growth(&self) -> f64 {
+        self.scale
     }
 
     /// The nearest point of the goal. `near`: only within a twelfth of the outline from there, so
@@ -71,6 +86,52 @@ impl Goal {
             .map(|i| i % count)
             .min_by(|&a, &b| (self.points[a] - from).power().total_cmp(&(self.points[b] - from).power()))
             .unwrap_or(0)
+    }
+}
+
+impl Goal {
+    /// Moves each place towards the middle of its neighbours, so that the points of a tile neither
+    /// crowd together nor overtake each other.
+    pub fn relax(&self, places: &mut [usize]) {
+        let (count, all) = (places.len(), self.points.len() as i64);
+        let ahead = |from: usize, to: usize| (to as i64 - from as i64 + 3 * all / 2).rem_euclid(all) - all / 2;
+        let old = places.to_vec();
+        for i in 0..count {
+            let pull = ahead(old[i], old[(i + 1) % count]) + ahead(old[i], old[(i + count - 1) % count]);
+            places[i] = (old[i] as i64 + pull * RELAX / 100).rem_euclid(all) as usize;
+        }
+    }
+
+    /// The outline of the goal, with `by` points for each of `places`, which are points of the goal
+    /// in about the right order. Steps back are evened out, so the outline never doubles over.
+    pub fn follow(&self, places: &[usize], by: usize) -> Vec<Point> {
+        let (count, all) = (places.len(), self.points.len() as f64);
+        // Counts on after a whole turn instead of starting from zero again.
+        let mut along: Vec<f64> = vec![places[0] as f64];
+        for pair in places.windows(2) {
+            let step = (pair[1] as f64 - pair[0] as f64 + 1.5 * all).rem_euclid(all) - 0.5 * all;
+            along.push(along[along.len() - 1] + step);
+        }
+        let least = 0.2 * all / count as f64;
+        let level = |i: usize| i as f64 * least;
+        let (mut up, mut down) = (along.clone(), along);
+        for i in 1..count {
+            up[i] = up[i].max(up[i - 1] + least);
+            let j = count - 1 - i;
+            down[j] = down[j].min(down[j + 1] - least);
+        }
+        let mut even: Vec<f64> = (0..count).map(|i| (up[i] + down[i]) / 2.0 - level(i)).collect();
+        // The last point must stay a step before the first one of the next turn.
+        let end = even[0] + all - level(count);
+        even.iter_mut().for_each(|p| *p = p.min(end));
+        let at = |i: usize| even[i % count] + level(i % count) + if i >= count { all } else { 0.0 };
+        let point = |place: f64| {
+            let place = place.rem_euclid(all);
+            let (i, part) = (place as usize, place.fract());
+            let (a, b) = (self.points[i % self.points.len()], self.points[(i + 1) % self.points.len()]);
+            a + (b - a).scale(part)
+        };
+        (0..count * by).map(|i| (i / by, (i % by) as f64 / by as f64)).map(|(i, t)| point(at(i) + (at(i + 1) - at(i)) * t)).collect()
     }
 }
 

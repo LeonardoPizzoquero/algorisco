@@ -195,8 +195,8 @@ impl Space {
 #[derive(Clone, Debug)]
 pub struct Tile {
     pub outline: Vec<Point>,
-    /// The point of the goal that each point of the outline stands for.
-    pub origin: Vec<Point>,
+    /// The number of the goal's point that each point of the outline stands for.
+    pub places: Vec<usize>,
     pub cut: Template,
     /// Double angle of the mirror, for kinds with mirrored edges.
     pub mirror: Point,
@@ -229,12 +229,14 @@ pub fn fit(goal: &Goal, start: &[Point], cut: &Template, rounds: usize) -> Optio
         if (round % 3 == 0 || round == rounds) && !crosses_itself(&outline) {
             let likeness = overlap(goal, &outline);
             if best.as_ref().is_none_or(|tile| tile.likeness < likeness) {
-                let origin = places.iter().map(|&i| goal.points[i]).collect();
-                best = Some(Tile { outline: outline.clone(), origin, cut: cut.clone(), mirror, likeness });
+                best = Some(Tile { outline: outline.clone(), places: places.clone(), cut: cut.clone(), mirror, likeness });
             }
         }
         for i in 0..count {
             places[i] = goal.nearest(outline[i], Some(places[i]));
+        }
+        goal.relax(&mut places);
+        for i in 0..count {
             wanted[i] = (wanted[i] + goal.points[places[i]]).scale(0.5);
         }
         if turns && round % 4 == 1 {

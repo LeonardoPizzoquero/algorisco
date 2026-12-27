@@ -25,3 +25,14 @@ pub fn smooth(outline: &[Point], corners: &[usize], by: usize) -> Vec<Point> {
     }
     fine
 }
+
+/// Where a point inside `from` lies after the outline was bent into `to`, point by point.
+pub fn carry(from: &[Point], to: &[Point], inside: Point) -> Point {
+    let (mut shift, mut whole) = (crate::point::ZERO, 0.0);
+    for (&a, &b) in from.iter().zip(to) {
+        let weight = 1.0 / ((a - inside).power().powi(2) + 1e-9);
+        shift = shift + (b - a).scale(weight);
+        whole += weight;
+    }
+    inside + shift.scale(1.0 / whole)
+}

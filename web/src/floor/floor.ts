@@ -22,12 +22,12 @@ import {
   WebGLRenderer,
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { between, middle, type Copy, type Layout } from './layout.ts';
+import { between, middle, woodOf, type Copy, type Layout, type Piece } from './layout.ts';
 import { insideCopy } from './hit.ts';
 import { buildSolid, THICK } from './solid.ts';
 import { WoodMaterial, type Wood } from './wood.ts';
 
-const TILT = 0.36;
+const TILT = 0.3;
 const VIEW = 27;
 const FALL = 5;
 /** Milliseconds between a piece and one that is one step further from the middle. */
@@ -68,18 +68,12 @@ function random(seed: number): number {
   return value - Math.floor(value);
 }
 
-export interface Eye {
-  x: number;
-  y: number;
-  size: number;
-}
-
 /** A floor of wooden pieces. The hand can lift one piece at a time. */
 export class WoodenFloor {
   private readonly renderer: WebGLRenderer;
   private readonly scene = new Scene();
   private readonly camera = new PerspectiveCamera(VIEW, 1, 0.1, 200);
-  private readonly light = new DirectionalLight('#fff1dc', 3.1);
+  private readonly light = new DirectionalLight('#ffe9cc', 2.5);
   private readonly ray = new Raycaster();
   private laid: Laid[] = [];
   private woods: Wood[];
@@ -103,12 +97,12 @@ export class WoodenFloor {
     this.woods = woods;
     this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.toneMapping = ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.02;
+    this.renderer.toneMappingExposure = 0.92;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = PCFShadowMap;
     const maker = new PMREMGenerator(this.renderer);
     this.scene.environment = maker.fromScene(new RoomEnvironment(), 0.05).texture;
-    this.scene.environmentIntensity = 0.42;
+    this.scene.environmentIntensity = 0.16;
     maker.dispose();
     this.scene.background = new Color('#120d0a');
     this.light.position.set(-7, 6.5, 9);
@@ -116,7 +110,7 @@ export class WoodenFloor {
     this.light.shadow.mapSize.set(2048, 2048);
     this.light.shadow.radius = 4;
     this.light.shadow.normalBias = 0.012;
-    this.scene.add(this.light, this.light.target, new HemisphereLight('#dfe9ff', '#2a1a10', 0.5));
+    this.scene.add(this.light, this.light.target, new HemisphereLight('#cfdcff', '#2a1a10', 0.35));
     const board = new Mesh(new PlaneGeometry(80, 80), new MeshStandardMaterial({ color: '#1a120d', roughness: 0.95 }));
     board.receiveShadow = true;
     this.scene.add(board);
@@ -133,7 +127,7 @@ export class WoodenFloor {
   }
 
   /** Replaces the floor. `quietly`: the new pieces are there at once. */
-  lay(layout: Layout, eyes: (Eye | undefined)[] = [], quietly = false) {
+  lay(layout: Layout, quietly = false) {
     const now = performance.now();
     this.drop();
     this.lifted = [];
@@ -141,11 +135,10 @@ export class WoodenFloor {
     this.hover = -1;
     for (const old of this.laid) old.left ??= now;
     if (quietly || steady.matches) this.laid.splice(0).forEach((old) => this.remove(old));
-    const materials = layout.pieces.map((_, i) => {
+    const materials = layout.pieces.map((piece) => {
       const material = new WoodMaterial();
       material.paint(this.woods);
-      const eye = eyes[i];
-      if (eye) material.shared.uEye.value.set(eye.x, eye.y, eye.size);
+      lookFrom(material, piece, this.fit);
       return material;
     });
     const batches: Batch[] = [];
@@ -157,7 +150,13 @@ export class WoodenFloor {
         const wood = new InstancedBufferAttribute(new Float32Array(copies.length * 4), 4);
         copies.forEach((index, slot) => {
           const seed = random(index * 2 + piece + 1);
-          wood.setXYZW(slot, woodOf(layout, piece, layout.copies[index]), seed, (random(index + 50) - 0.5) * 0.5, 0);
+          wood.setXYZW(
+            slot,
+            woodOf(layout, piece, layout.copies[index]) + (mirrored ? 8 : 0),
+            seed,
+            (random(index + 50) - 0.5) * 0.5,
+            0,
+          );
         });
         geometry.setAttribute('aWood', wood);
         const mesh = new InstancedMesh(geometry, materials[piece], copies.length);
@@ -310,10 +309,11 @@ export class WoodenFloor {
     };
     let busy = false;
     const fit = near(this.fit, this.wantedFit, 70);
+    busy ||= this.fit !== this.wantedFit;
     if (fit !== this.fit) {
       this.fit = fit;
-      busy = true;
       this.laid.forEach((laid) => {
+        laid.materials.forEach((material, i) => lookFrom(material, laid.layout.pieces[i], fit));
         for (const { piece, mirrored, mesh, wood } of laid.batches) {
           buildSolid(between(laid.layout.pieces[piece], fit), mirrored, mesh.geometry).setAttribute('aWood', wood);
         }
@@ -325,7 +325,7 @@ export class WoodenFloor {
     if (this.hover >= 0 && !this.glow.has(this.hover)) this.glow.set(this.hover, 0);
     for (const [copy, value] of this.glow) {
       const next = near(value, copy === this.hover ? 1 : 0, 90);
-      busy ||= next !== value;
+      busy ||= next !== value || (copy === this.hover && next !== 1);
       if (next === 0) this.glow.delete(copy);
       else this.glow.set(copy, next);
     }
@@ -356,6 +356,8 @@ export class WoodenFloor {
     const up = new Vector3(0, 0, 1);
     const wobble = new Quaternion();
     const current = laid === this.laid.at(-1);
+    // Bare silhouettes may overlap a little, so they do not lie at the same height.
+    const loose = 1 - this.fit;
     let state: 'moving' | 'still' | 'gone' = laid.left === undefined ? 'still' : 'gone';
     for (const { piece, copies, mesh, wood } of laid.batches) {
       copies.forEach((index, slot) => {
@@ -377,7 +379,11 @@ export class WoodenFloor {
         const side = random(index + 9) * Math.PI * 2;
         wobble.setFromAxisAngle(new Vector3(Math.cos(side), Math.sin(side), 0), sway * 0.5);
         spin.premultiply(wobble);
-        at.set(copy.x + (lift?.x ?? 0), copy.y + (lift?.y ?? 0), height + glow * 0.045 + (lift?.z ?? 0));
+        at.set(
+          copy.x + (lift?.x ?? 0),
+          copy.y + (lift?.y ?? 0),
+          height + glow * 0.045 + loose * (piece * 0.012 + copy.colour * 0.008) + (lift?.z ?? 0),
+        );
         size.setScalar(Math.max(scale, 1e-4));
         if (scale < 1) {
           // Shrinks towards the middle of the piece, not towards the origin of its coordinates.
@@ -395,12 +401,12 @@ export class WoodenFloor {
   }
 }
 
-/** Which wood a copy is made of: each colour has its own, and with two shapes each shape does. */
-function woodOf(layout: Layout, piece: number, copy: Copy): number {
-  if (layout.pieces.length === 1) return copy.colour % MOST;
-  return piece === 0 ? 0 : 1 + (copy.colour % 2);
+/** Puts the eye where it belongs while the outline is on its way. */
+function lookFrom(material: WoodMaterial, { eye }: Piece, fit: number) {
+  if (eye.length === 0) return;
+  const [x, y, toX, toY, size] = eye;
+  material.shared.uEye.value.set(x + (toX - x) * fit, y + (toY - y) * fit, size);
 }
-const MOST = 4;
 
 /** Height above the floor and sway of a piece, some milliseconds after it was let go. */
 function fallen(since: number): [height: number, sway: number] {

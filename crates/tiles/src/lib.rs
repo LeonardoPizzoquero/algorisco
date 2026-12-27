@@ -29,7 +29,7 @@ pub use fit::Tile;
 pub use kind::{KINDS, Kind, Link, Template};
 pub use outline::{Goal, area, crosses_itself, even, overlap};
 pub use point::{Point, point};
-pub use smooth::smooth;
+pub use smooth::{carry, smooth};
 pub use trace::trace;
 
 /// How hard to look.
