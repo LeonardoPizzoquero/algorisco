@@ -8,6 +8,7 @@ import { WOODS, type Wood, type WoodId } from './floor/wood.ts';
 import { chosenLanguage, fill, rememberLanguage, WOOD_NAMES, WORDS } from './i18n.ts';
 import { Paper } from './paper.ts';
 import { readPicture } from './picture.ts';
+import { Ranking } from './ranking.ts';
 import { Ruler } from './ruler.ts';
 import type { Answer, Drawing, Job } from './worker.ts';
 
@@ -51,6 +52,8 @@ app.innerHTML = `
       <button data-do="upload"></button>
       <button data-do="woods"></button>
       <button data-do="download" popovertarget="download"></button>
+      <button data-do="ranking"></button>
+      <a class="code" href="https://github.com/LeonardoPizzoquero"></a>
     </div>
     <p class="credits"></p>
     <input type="file" accept="image/*" hidden />
@@ -74,7 +77,13 @@ const slider = one<HTMLInputElement>('input[type="range"]');
 const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
 const ruler = new Ruler(pick);
 const paper = new Paper((points) => own({ points, eyes: new Float32Array() }));
-app.append(ruler.element, paper.element);
+const ranking = new Ranking((animals) => {
+  two = animals.length === 2;
+  chosen = animals;
+  cut();
+  if (ANIMALS.includes(animals[0])) ruler.show(animals[0]);
+});
+app.append(ruler.element, paper.element, ranking.element);
 
 let floor: WoodenFloor | undefined;
 try {
@@ -155,7 +164,7 @@ function speak() {
   document.title = words.title;
   one('h1').textContent = words.title;
   one('.about').textContent = words.intro;
-  for (const name of ['one', 'two', 'draw', 'upload', 'woods', 'download', 'language'] as const) {
+  for (const name of ['one', 'two', 'draw', 'upload', 'woods', 'download', 'ranking', 'language'] as const) {
     button(name).textContent = words[name];
   }
   for (const name of ['png', 'svg', 'stl'] as const) {
@@ -166,6 +175,8 @@ function speak() {
     element.textContent = words[element.dataset.word as 'fits' | 'silhouette'];
   });
   slider.ariaLabel = words.fitLabel;
+  one('.code').textContent = words.code;
+  ranking.name(words, language);
   if (!floor) app.dataset.flat = words.noWebgl;
   ruler.name(words, language);
   paper.name(words);
@@ -190,6 +201,7 @@ const ACTIONS: Record<string, () => void> = {
     cut();
   },
   draw: () => paper.open(),
+  ranking: () => ranking.open(),
   upload: () => picker.click(),
   woods: () => {
     woods = (woods + 1) % SETS.length;

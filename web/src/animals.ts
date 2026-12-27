@@ -14,15 +14,23 @@ export interface Animal extends Drawing {
 
 const thousandths = (numbers: number[]) => Float32Array.from(numbers, (n) => n / 1000);
 
-export const ANIMALS: Animal[] = data.map(({ id, pt, en, latin, by, source, eyes, points }) => ({
-  id,
-  name: { pt, en },
-  latin,
-  by,
-  source,
-  eyes: thousandths(eyes),
-  points: thousandths(points),
-}));
+/** How a shape is written in the data files: thousandths, and the same name twice where only the Latin one is used. */
+interface Written {
+  id: string;
+  pt: string;
+  en: string;
+  latin: string;
+  by: string | null;
+  source: string;
+  eyes: number[];
+  points: number[];
+}
+
+export function shapeOf({ id, pt, en, latin, by, source, eyes, points }: Written): Animal {
+  return { id, name: { pt, en }, latin, by, source, eyes: thousandths(eyes), points: thousandths(points) };
+}
+
+export const ANIMALS: Animal[] = data.map(shapeOf);
 
 /** An SVG path of an outline. y points up in the outline and down in the path. */
 export function pathOf(points: Float32Array, scale = 1, x = 0, y = 0): string {
